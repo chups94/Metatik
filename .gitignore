@@ -1,0 +1,16 @@
+# Next.js build and dependencies
+TiktokSite/node_modules/
+TiktokSite/.next/
+
+# Local environment and local DB
+TiktokSite/.env
+TiktokSite/.env.local
+TiktokSite/dev.db
+TiktokSite/prisma/dev.db
+TiktokSite/prisma/dev.db-journal
+
+# Logs
+*.log
+
+# Local keys
+*.key
