@@ -33,6 +33,7 @@ export default async function DashboardPage() {
 
   const user = await prisma.user.findUnique({
     where: { clerkUserId: userId },
+    include: { tiktokAccount: true },
   });
 
   if (!user) {
@@ -44,8 +45,7 @@ export default async function DashboardPage() {
     );
   }
 
-  // With the requested minimal schema, zernioProfileId is used as the connection gate.
-  const isConnected = Boolean(user.zernioProfileId);
+  const isConnected = Boolean(user.tiktokAccount);
 
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-6 py-16">
@@ -61,7 +61,7 @@ export default async function DashboardPage() {
               Connect your TikTok account to unlock AI video generation and auto-posting.
             </p>
             <Link
-              href="/api/connect-tiktok"
+              href="/api/tiktok/auth"
               className="mt-5 inline-flex rounded-lg border border-neon-cyan/45 bg-neon-cyan/15 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-neon-cyan"
             >
               Connect TikTok
@@ -69,9 +69,24 @@ export default async function DashboardPage() {
           </div>
         ) : (
           <div className="mt-8 rounded-xl border border-neon-green/35 bg-neon-green/10 p-5">
+            <div className="flex items-center gap-3 mb-4">
+              {user.tiktokAccount?.avatarUrl && (
+                <img
+                  src={user.tiktokAccount.avatarUrl}
+                  alt="TikTok avatar"
+                  className="w-10 h-10 rounded-full"
+                />
+              )}
+              <div>
+                <p className="text-sm font-semibold text-white">
+                  {user.tiktokAccount?.displayName || "TikTok Connected"}
+                </p>
+                <p className="text-xs text-neon-green">✓ Account linked</p>
+              </div>
+            </div>
             <h2 className="font-display text-xl text-white">Generate Your Next Viral Video</h2>
             <p className="mt-2 text-sm text-white/70">
-              Prompt your concept below. We send the request to n8n with your Zernio profile.
+              Prompt your concept below and we&apos;ll generate + auto-post to your TikTok.
             </p>
             <div className="mt-4">
               <VideoPromptForm />
