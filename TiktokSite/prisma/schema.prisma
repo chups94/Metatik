@@ -15,6 +15,7 @@ model User {
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
   tiktokAccount   TikTokAccount?
+  videos          Video[]
 }
 
 model TikTokAccount {
@@ -30,4 +31,19 @@ model TikTokAccount {
   avatarUrl        String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+  videos           Video[]
+}
+
+model Video {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tiktokAccountId String
+  tiktokAccount   TikTokAccount @relation(fields: [tiktokAccountId], references: [id])
+  prompt          String
+  status          String        @default("pending")
+  tiktokPostId    String?
+  errorMessage    String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 }
