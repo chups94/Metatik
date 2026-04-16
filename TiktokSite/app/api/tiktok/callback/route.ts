@@ -16,17 +16,17 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     console.error("TikTok OAuth error:", error, searchParams.get("error_description"));
-    redirect("/dashboard?tiktok=error");
+    redirect("/?tiktok=error");
   }
 
   const storedState = request.cookies.get("tiktok_csrf_state")?.value;
   if (!state || state !== storedState) {
     console.error("CSRF state mismatch");
-    redirect("/dashboard?tiktok=error");
+    redirect("/?tiktok=error");
   }
 
   if (!code) {
-    redirect("/dashboard?tiktok=error");
+    redirect("/?tiktok=error");
   }
 
   try {
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
 
     if (tokenData.error) {
       console.error("Token exchange failed:", tokenData);
-      redirect("/dashboard?tiktok=error");
+      redirect("/?tiktok=error");
     }
 
     const { access_token, refresh_token, expires_in, refresh_expires_in, open_id } = tokenData;
@@ -69,7 +69,7 @@ export async function GET(request: NextRequest) {
     const user = await prisma.user.findUnique({ where: { clerkUserId } });
 
     if (!user) {
-      redirect("/dashboard?tiktok=error");
+      redirect("/?tiktok=error");
     }
 
     await prisma.tikTokAccount.upsert({
@@ -95,9 +95,9 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    redirect("/dashboard?tiktok=success");
+    redirect("/?tiktok=success");
   } catch (error) {
     console.error("TikTok callback error:", error);
-    redirect("/dashboard?tiktok=error");
+    redirect("/?tiktok=error");
   }
 }

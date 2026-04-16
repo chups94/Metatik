@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Play, Workflow, Zap } from "lucide-react";
 import GenerateForm from "./generate-form";
+import Header from "./header";
 
 const demoFrames = [
   { title: "Molten Burgerverse", tint: "from-neon-pink/40 to-neon-cyan/20" },
@@ -28,10 +29,22 @@ const steps = [
   },
 ];
 
-export default function LandingPage() {
+type LandingPageProps = {
+  tiktokConnected: boolean;
+  tiktokDisplayName?: string | null;
+  tiktokAvatarUrl?: string | null;
+};
+
+export default function LandingPage({ tiktokConnected, tiktokDisplayName, tiktokAvatarUrl }: LandingPageProps) {
   return (
     <main className="relative overflow-hidden">
-      <section className="cyber-grid relative px-6 pb-20 pt-20 md:px-10 md:pb-28 md:pt-28">
+      <Header
+        tiktokConnected={tiktokConnected}
+        tiktokDisplayName={tiktokDisplayName}
+        tiktokAvatarUrl={tiktokAvatarUrl}
+      />
+
+      <section className="cyber-grid relative px-6 pb-20 pt-28 md:px-10 md:pb-28 md:pt-36">
         <div className="mx-auto max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
