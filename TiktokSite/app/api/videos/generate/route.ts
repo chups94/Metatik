@@ -70,6 +70,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         videoId: video.id,
         prompt,
+        useDirectApi: true,
         tiktokOpenId: tokenResult.openId,
         tiktokAccessToken: tokenResult.accessToken,
         callbackUrl,
