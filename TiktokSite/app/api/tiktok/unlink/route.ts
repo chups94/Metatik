@@ -17,9 +17,10 @@ export async function DELETE() {
     return NextResponse.json({ error: "No TikTok account linked." }, { status: 404 });
   }
 
-  await prisma.tikTokAccount.delete({
-    where: { id: user.tiktokAccount.id },
-  });
+  await prisma.$transaction([
+    prisma.video.deleteMany({ where: { tiktokAccountId: user.tiktokAccount.id } }),
+    prisma.tikTokAccount.delete({ where: { id: user.tiktokAccount.id } }),
+  ]);
 
   return NextResponse.json({ success: true });
 }
