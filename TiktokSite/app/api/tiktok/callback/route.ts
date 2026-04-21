@@ -72,6 +72,21 @@ export async function GET(request: NextRequest) {
       redirect("/?tiktok=error");
     }
 
+    // Check if this TikTok open_id is already linked to a DIFFERENT user
+    const existingAccount = await prisma.tikTokAccount.findUnique({
+      where: { tiktokOpenId: open_id },
+    });
+
+    if (existingAccount && existingAccount.userId !== user!.id) {
+      console.error("TikTok account already linked to another user");
+      redirect("/?tiktok=already_linked");
+    }
+
+    // If current user already has a different TikTok account, remove it first
+    await prisma.tikTokAccount.deleteMany({
+      where: { userId: user!.id, NOT: { tiktokOpenId: open_id } },
+    });
+
     await prisma.tikTokAccount.upsert({
       where: { tiktokOpenId: open_id },
       update: {
