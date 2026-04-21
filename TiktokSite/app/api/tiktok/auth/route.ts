@@ -12,7 +12,7 @@ export async function GET() {
   const params = new URLSearchParams({
     client_key: process.env.TIKTOK_CLIENT_KEY!,
     response_type: "code",
-    scope: "user.info.basic,video.upload",
+    scope: "user.info.basic,video.upload,video.publish",
     redirect_uri: process.env.TIKTOK_REDIRECT_URI!,
     state: csrfState,
   });
