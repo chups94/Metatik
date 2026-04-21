@@ -36,9 +36,10 @@ type LandingPageProps = {
   tiktokConnected: boolean;
   tiktokDisplayName?: string | null;
   tiktokAvatarUrl?: string | null;
+  isSignedIn: boolean;
 };
 
-export default function LandingPage({ tiktokConnected, tiktokDisplayName, tiktokAvatarUrl }: LandingPageProps) {
+export default function LandingPage({ tiktokConnected, tiktokDisplayName, tiktokAvatarUrl, isSignedIn }: LandingPageProps) {
   return (
     <main className="relative overflow-hidden">
       <Header
@@ -87,7 +88,7 @@ export default function LandingPage({ tiktokConnected, tiktokDisplayName, tiktok
             transition={{ delay: 0.2, duration: 0.5, ease: "easeOut" }}
             className="card-glow mx-auto mt-10 max-w-xl rounded-3xl border border-border bg-surface p-6"
           >
-            <GenerateForm />
+            <GenerateForm tiktokConnected={tiktokConnected} isSignedIn={isSignedIn} />
           </motion.div>
         </div>
       </section>

@@ -34,6 +34,7 @@ export default async function Page() {
       tiktokConnected={tiktokConnected}
       tiktokDisplayName={tiktokDisplayName}
       tiktokAvatarUrl={tiktokAvatarUrl}
+      isSignedIn={Boolean(userId)}
     />
   );
 }

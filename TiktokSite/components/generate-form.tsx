@@ -3,13 +3,16 @@
 import { useMemo, useState } from "react";
 import { Loader2, Sparkles, WandSparkles } from "lucide-react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 
-type SubmitState = "idle" | "loading" | "success" | "error";
+type SubmitState = "idle" | "loading" | "success" | "error" | "no_tiktok" | "not_signed_in";
 
-const SUCCESS_MESSAGE =
-  "Your concept has been sent to the AI forge! The video is being generated and will be automatically published to TikTok soon.";
+type Props = {
+  tiktokConnected: boolean;
+  isSignedIn: boolean;
+};
 
-export default function GenerateForm() {
+export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
   const [concept, setConcept] = useState("");
   const [status, setStatus] = useState<SubmitState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -24,10 +27,13 @@ export default function GenerateForm() {
     const trimmed = concept.trim();
     if (trimmed.length < 3) return;
 
-    const webhookUrl = process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL;
-    if (!webhookUrl) {
-      setStatus("error");
-      setErrorMessage("Webhook URL is not configured. Add NEXT_PUBLIC_N8N_WEBHOOK_URL.");
+    if (!isSignedIn) {
+      setStatus("not_signed_in");
+      return;
+    }
+
+    if (!tiktokConnected) {
+      setStatus("no_tiktok");
       return;
     }
 
@@ -35,24 +41,29 @@ export default function GenerateForm() {
       setStatus("loading");
       setErrorMessage(null);
 
-      const response = await fetch(webhookUrl, {
+      const response = await fetch("/api/videos/generate", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ text: trimmed }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: trimmed }),
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        throw new Error(`Webhook request failed with status ${response.status}`);
+        if (data.code === "NO_TIKTOK") {
+          setStatus("no_tiktok");
+        } else {
+          setStatus("error");
+          setErrorMessage(data.error ?? "Could not generate video.");
+        }
+        return;
       }
 
       setStatus("success");
       setConcept("");
-    } catch (error) {
+    } catch {
       setStatus("error");
-      setErrorMessage("Could not send your concept right now. Please try again in a moment.");
-      console.error("Webhook submit error", error);
+      setErrorMessage("Network error. Please try again.");
     }
   };
 
@@ -97,7 +108,23 @@ export default function GenerateForm() {
       <div className="min-h-8 text-sm">
         {status === "success" && (
           <p className="rounded-xl border border-brand-teal/25 bg-brand-teal/10 px-4 py-2 text-brand-teal">
-            🎉 {SUCCESS_MESSAGE}
+            🎉 Concept envoyé ! Ta vidéo sera publiée sur TikTok dans quelques minutes.
+          </p>
+        )}
+        {status === "no_tiktok" && (
+          <p className="rounded-xl border border-brand-pink/25 bg-brand-pink/10 px-4 py-2 text-brand-pink">
+            Ton compte TikTok n&apos;est pas lié.{" "}
+            <Link href="/api/tiktok/auth" className="font-semibold underline">
+              Connecte-le ici
+            </Link>
+          </p>
+        )}
+        {status === "not_signed_in" && (
+          <p className="rounded-xl border border-accent/25 bg-accent/10 px-4 py-2 text-accent-light">
+            Connecte-toi pour générer une vidéo.{" "}
+            <Link href="/sign-in" className="font-semibold underline">
+              Se connecter
+            </Link>
           </p>
         )}
         {status === "error" && (
