@@ -17,11 +17,14 @@ export default async function DashboardPage() {
 
   if (!email) {
     return (
-      <main className="mx-auto min-h-screen max-w-3xl px-6 py-20">
-        <h1 className="font-display text-3xl font-bold text-white">Dashboard</h1>
-        <p className="mt-4 text-white/70">
-          Your account has no primary email yet. Please update your Clerk profile.
-        </p>
+      <main className="flex min-h-screen items-center justify-center px-6">
+        <div className="rounded-3xl border border-border bg-surface p-8 text-center max-w-md w-full">
+          <span className="text-4xl">📭</span>
+          <h1 className="mt-4 font-display text-2xl font-bold text-ink-primary">Aucun email trouvé</h1>
+          <p className="mt-2 text-sm text-ink-muted">
+            Mets à jour ton profil Clerk pour continuer.
+          </p>
+        </div>
       </main>
     );
   }
@@ -38,9 +41,12 @@ export default async function DashboardPage() {
 
   if (!user) {
     return (
-      <main className="mx-auto min-h-screen max-w-3xl px-6 py-20">
-        <h1 className="font-display text-3xl font-bold text-white">Dashboard</h1>
-        <p className="mt-4 text-red-300">Could not load your account.</p>
+      <main className="flex min-h-screen items-center justify-center px-6">
+        <div className="rounded-3xl border border-border bg-surface p-8 text-center max-w-md w-full">
+          <span className="text-4xl">⚠️</span>
+          <h1 className="mt-4 font-display text-2xl font-bold text-ink-primary">Compte introuvable</h1>
+          <p className="mt-2 text-sm text-red-400">Could not load your account.</p>
+        </div>
       </main>
     );
   }
@@ -48,52 +54,66 @@ export default async function DashboardPage() {
   const isConnected = Boolean(user.tiktokAccount);
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl px-6 py-16">
-      <div className="rounded-2xl border border-white/10 bg-black/35 p-6 backdrop-blur">
-        <p className="text-xs uppercase tracking-[0.16em] text-neon-cyan">Creator Dashboard</p>
-        <h1 className="mt-2 font-display text-3xl font-bold text-white">Welcome back</h1>
-        <p className="mt-2 text-sm text-white/70">Signed in as {user.email}</p>
-
-        {!isConnected ? (
-          <div className="mt-8 rounded-xl border border-neon-pink/40 bg-neon-pink/10 p-5">
-            <h2 className="font-display text-xl text-white">Connect TikTok</h2>
-            <p className="mt-2 text-sm text-white/70">
-              Connect your TikTok account to unlock AI video generation and auto-posting.
-            </p>
-            <Link
-              href="/api/tiktok/auth"
-              className="mt-5 inline-flex rounded-lg border border-neon-cyan/45 bg-neon-cyan/15 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-neon-cyan"
-            >
-              Connect TikTok
-            </Link>
-          </div>
-        ) : (
-          <div className="mt-8 rounded-xl border border-neon-green/35 bg-neon-green/10 p-5">
-            <div className="flex items-center gap-3 mb-4">
-              {user.tiktokAccount?.avatarUrl && (
-                <img
-                  src={user.tiktokAccount.avatarUrl}
-                  alt="TikTok avatar"
-                  className="w-10 h-10 rounded-full"
-                />
-              )}
-              <div>
-                <p className="text-sm font-semibold text-white">
-                  {user.tiktokAccount?.displayName || "TikTok Connected"}
-                </p>
-                <p className="text-xs text-neon-green">✓ Account linked</p>
-              </div>
-            </div>
-            <h2 className="font-display text-xl text-white">Generate Your Next Viral Video</h2>
-            <p className="mt-2 text-sm text-white/70">
-              Prompt your concept below and we&apos;ll generate + auto-post to your TikTok.
-            </p>
-            <div className="mt-4">
-              <VideoPromptForm />
-            </div>
-          </div>
-        )}
+    <main className="mx-auto min-h-screen max-w-2xl px-6 py-24">
+      {/* Header card */}
+      <div className="mb-6 rounded-3xl border border-border bg-surface p-6">
+        <p className="text-xs font-semibold uppercase tracking-widest text-accent-light">
+          Creator Dashboard
+        </p>
+        <h1 className="mt-1 font-display text-2xl font-bold text-ink-primary">
+          Bienvenue 👋
+        </h1>
+        <p className="mt-1 text-sm text-ink-muted">{user.email}</p>
       </div>
+
+      {!isConnected ? (
+        /* Not connected */
+        <div className="rounded-3xl border border-brand-pink/30 bg-brand-pink/5 p-8 text-center">
+          <span className="text-5xl">🎵</span>
+          <h2 className="mt-4 font-display text-2xl font-bold text-ink-primary">
+            Connecte ton TikTok
+          </h2>
+          <p className="mt-2 text-sm text-ink-muted">
+            Lie ton compte TikTok pour débloquer la génération et la publication automatique de vidéos IA.
+          </p>
+          <Link
+            href="/api/tiktok/auth"
+            className="btn-shadow-pink mt-6 inline-flex items-center gap-2 rounded-2xl bg-brand-pink px-6 py-3 text-sm font-bold text-white hover:-translate-y-0.5 transition-all duration-200"
+          >
+            🎵 Connecter TikTok
+          </Link>
+        </div>
+      ) : (
+        /* Connected */
+        <div className="rounded-3xl border border-border bg-surface p-6">
+          {/* TikTok account badge */}
+          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-brand-teal/25 bg-brand-teal/10 px-4 py-3">
+            {user.tiktokAccount?.avatarUrl && (
+              <img
+                src={user.tiktokAccount.avatarUrl}
+                alt="TikTok avatar"
+                className="h-9 w-9 rounded-full border-2 border-brand-teal/30"
+              />
+            )}
+            <div>
+              <p className="text-sm font-bold text-ink-primary">
+                {user.tiktokAccount?.displayName || "TikTok Connected"}
+              </p>
+              <p className="text-xs text-brand-teal">✓ Compte lié</p>
+            </div>
+          </div>
+
+          <h2 className="font-display text-xl font-bold text-ink-primary">
+            🚀 Génère ta prochaine vidéo virale
+          </h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            Décris ton concept, on génère et on poste sur ton TikTok.
+          </p>
+          <div className="mt-5">
+            <VideoPromptForm />
+          </div>
+        </div>
+      )}
     </main>
   );
 }

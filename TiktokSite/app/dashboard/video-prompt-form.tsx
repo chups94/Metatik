@@ -1,8 +1,9 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, WandSparkles } from "lucide-react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 
 type Status = "idle" | "loading" | "success" | "error" | "no_tiktok";
 
@@ -50,46 +51,63 @@ export function VideoPromptForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-3">
-      <input
+      <textarea
         value={text}
         onChange={(event) => setText(event.target.value)}
-        placeholder="Ex: Double smash burger in chrome lava"
+        placeholder="Ex: Double smash burger fondant dans du chrome liquide…"
         disabled={status === "loading"}
-        className="w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder:text-white/45 outline-none focus:border-neon-green/70 disabled:opacity-50"
+        rows={3}
+        className="w-full resize-none rounded-2xl border border-border bg-surface-2 px-4 py-3 text-sm text-ink-primary placeholder:text-ink-faint outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
       />
 
-      <button
+      <motion.button
+        whileHover={{ scale: status === "loading" || !text.trim() ? 1 : 1.02, y: status === "loading" || !text.trim() ? 0 : -2 }}
+        whileTap={{ scale: 0.97 }}
         type="submit"
         disabled={status === "loading" || text.trim().length === 0}
-        className="inline-flex items-center gap-2 rounded-lg border border-neon-green/45 bg-neon-green/15 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-neon-green disabled:opacity-55"
+        className="btn-shadow flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3.5 font-display text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all duration-200"
       >
-        {status === "loading" && <Loader2 className="h-4 w-4 animate-spin" />}
-        {status === "loading" ? "Generating..." : "Generate Video"}
-      </button>
+        {status === "loading" ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Génération en cours…
+          </>
+        ) : (
+          <>
+            <WandSparkles className="h-4 w-4" />
+            Generate Video
+          </>
+        )}
+      </motion.button>
 
       {status === "loading" && (
-        <p className="text-sm text-white/60">
-          Ta vidéo est en cours de génération, ça peut prendre 2–3 minutes…
+        <p className="text-center text-xs text-ink-muted">
+          ✨ Ta vidéo est en cours de génération, ça peut prendre 2–3 minutes…
         </p>
       )}
 
       {status === "success" && (
-        <p className="text-sm text-neon-cyan">
-          ✓ Concept envoyé au pipeline IA ! Ta vidéo sera publiée sur TikTok dans quelques minutes.
-        </p>
+        <div className="rounded-2xl border border-brand-teal/25 bg-brand-teal/10 px-4 py-3">
+          <p className="text-sm font-semibold text-brand-teal">🎉 Concept envoyé !</p>
+          <p className="mt-0.5 text-xs text-ink-muted">Ta vidéo sera publiée sur TikTok dans quelques minutes.</p>
+        </div>
       )}
 
       {status === "no_tiktok" && (
-        <p className="text-sm text-neon-pink">
-          Ton compte TikTok n&apos;est pas lié.{" "}
-          <Link href="/api/tiktok/auth" className="underline text-neon-cyan">
-            Connecte ton compte TikTok
-          </Link>
-        </p>
+        <div className="rounded-2xl border border-brand-pink/25 bg-brand-pink/10 px-4 py-3">
+          <p className="text-sm text-brand-pink">
+            Ton compte TikTok n&apos;est pas lié.{" "}
+            <Link href="/api/tiktok/auth" className="font-semibold underline">
+              Connecte-le ici
+            </Link>
+          </p>
+        </div>
       )}
 
       {status === "error" && message && (
-        <p className="text-sm text-red-300">{message}</p>
+        <div className="rounded-2xl border border-red-500/25 bg-red-500/10 px-4 py-3">
+          <p className="text-sm text-red-400">{message}</p>
+        </div>
       )}
     </form>
   );

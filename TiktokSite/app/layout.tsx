@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import { Manrope, Space_Grotesk } from "next/font/google";
+import { Plus_Jakarta_Sans, DM_Sans } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  weight: ["600", "700", "800"],
   variable: "--font-display",
 });
 
-const manrope = Manrope({
+const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-body",
 });
 
 export const metadata: Metadata = {
-  title: "AI Infinite Zoom Forge",
+  title: "MetaTik — AI TikTok Video Forge",
   description: "Turn any concept into a viral infinite zoom TikTok video.",
 };
 
@@ -24,7 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${spaceGrotesk.variable} ${manrope.variable} bg-void font-body text-white antialiased`}
+        className={`${plusJakarta.variable} ${dmSans.variable} bg-base font-body text-ink-primary antialiased`}
       >
         <ClerkProvider>
           {children}

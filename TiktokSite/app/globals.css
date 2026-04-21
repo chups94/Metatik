@@ -8,24 +8,17 @@
 
 body {
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 15% 20%, rgba(255, 45, 149, 0.2), transparent 30%),
-    radial-gradient(circle at 85% 15%, rgba(57, 255, 20, 0.15), transparent 25%),
-    radial-gradient(circle at 70% 85%, rgba(0, 245, 212, 0.18), transparent 30%),
-    #09070d;
+  background: #0f0f14;
 }
 
-.cyber-grid {
-  background-image:
-    linear-gradient(rgba(57, 255, 20, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(57, 255, 20, 0.08) 1px, transparent 1px);
-  background-size: 38px 38px;
-  background-position: center;
+.card-glow {
+  box-shadow: 0 0 0 1px rgba(124, 92, 252, 0.12), 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
-.neon-ring {
-  box-shadow:
-    0 0 0 1px rgba(57, 255, 20, 0.18),
-    0 0 20px rgba(57, 255, 20, 0.28),
-    0 0 45px rgba(255, 45, 149, 0.16);
+.btn-shadow {
+  box-shadow: 0 4px 14px rgba(124, 92, 252, 0.35);
+}
+
+.btn-shadow-pink {
+  box-shadow: 0 4px 14px rgba(255, 107, 157, 0.35);
 }

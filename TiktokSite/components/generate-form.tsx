@@ -57,47 +57,59 @@ export default function GenerateForm() {
   };
 
   return (
-    <form onSubmit={onSubmit} className="w-full space-y-4">
+    <form onSubmit={onSubmit} className="w-full space-y-3">
       <label htmlFor="concept" className="sr-only">
         Enter your TikTok concept
       </label>
 
       <div className="relative">
-        <Sparkles className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neon-cyan" />
+        <Sparkles className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-accent-light" />
         <input
           id="concept"
           name="concept"
           value={concept}
           onChange={(event) => setConcept(event.target.value)}
-          placeholder="Try: Double smash burger, iPhone 17 Pro Max, neon jellyfish city..."
-          className="neon-ring w-full rounded-xl border border-white/10 bg-black/40 py-4 pl-12 pr-4 font-body text-sm text-white placeholder:text-white/45 outline-none transition focus:border-neon-green/70 focus:ring-2 focus:ring-neon-green/35"
+          placeholder="Ex: Double smash burger, iPhone 17 Pro Max, neon jellyfish city..."
+          className="w-full rounded-2xl border border-border bg-surface-2 py-4 pl-11 pr-4 text-sm text-ink-primary placeholder:text-ink-faint outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20"
         />
       </div>
 
       <motion.button
-        whileHover={{ scale: disabled ? 1 : 1.02 }}
-        whileTap={{ scale: disabled ? 1 : 0.98 }}
+        whileHover={{ scale: disabled ? 1 : 1.02, y: disabled ? 0 : -2 }}
+        whileTap={{ scale: disabled ? 1 : 0.97 }}
         type="submit"
         disabled={disabled}
-        className="group flex w-full items-center justify-center gap-2 rounded-xl border border-neon-green/30 bg-gradient-to-r from-neon-green/20 via-neon-cyan/15 to-neon-pink/20 px-4 py-3 font-display text-sm font-semibold uppercase tracking-[0.18em] text-neon-green transition disabled:cursor-not-allowed disabled:opacity-55"
+        className="btn-shadow flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3.5 font-display text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all duration-200"
       >
         {status === "loading" ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Forging Video...
+            Génération en cours…
           </>
         ) : (
           <>
-            <WandSparkles className="h-4 w-4 transition group-hover:rotate-12" />
+            <WandSparkles className="h-4 w-4" />
             Generate Video
           </>
         )}
       </motion.button>
 
-      <div className="min-h-10 text-sm font-body">
-        {status === "success" && <p className="text-neon-green">{SUCCESS_MESSAGE}</p>}
-        {status === "error" && <p className="text-red-300">{errorMessage}</p>}
-        {status === "loading" && <p className="text-neon-cyan">Syncing your concept with the AI forge...</p>}
+      <div className="min-h-8 text-sm">
+        {status === "success" && (
+          <p className="rounded-xl border border-brand-teal/25 bg-brand-teal/10 px-4 py-2 text-brand-teal">
+            🎉 {SUCCESS_MESSAGE}
+          </p>
+        )}
+        {status === "error" && (
+          <p className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-2 text-red-400">
+            {errorMessage}
+          </p>
+        )}
+        {status === "loading" && (
+          <p className="text-ink-muted text-center text-xs">
+            ✨ Synchronisation avec le pipeline IA…
+          </p>
+        )}
       </div>
     </form>
   );

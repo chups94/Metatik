@@ -19,7 +19,7 @@ export default function Header({ tiktokConnected, tiktokDisplayName, tiktokAvata
     setUnlinkError(null);
     try {
       const res = await fetch("/api/tiktok/unlink", { method: "DELETE" });
-      if (!res.ok) throw new Error("Erreur lors de la suppression.");
+      if (!res.ok) throw new Error();
       window.location.reload();
     } catch {
       setUnlinkError("Erreur, réessaie.");
@@ -28,46 +28,49 @@ export default function Header({ tiktokConnected, tiktokDisplayName, tiktokAvata
   }
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 flex items-center justify-between px-6 py-4 backdrop-blur-sm">
-      <p className="font-display text-sm font-bold tracking-widest text-neon-cyan uppercase">MetaTik</p>
+    <header className="fixed left-0 right-0 top-0 z-50 flex items-center justify-between px-6 py-3">
+      <div className="flex items-center gap-2">
+        <span className="text-lg">🎬</span>
+        <span className="font-display text-base font-800 text-ink-primary tracking-tight">MetaTik</span>
+      </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <SignedOut>
           <SignInButton mode="redirect">
-            <button className="rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10 transition">
+            <button className="rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink-muted hover:text-ink-primary hover:bg-surface-2 transition-all duration-200">
               Sign in
             </button>
           </SignInButton>
           <SignUpButton mode="redirect">
-            <button className="rounded-lg border border-neon-cyan/45 bg-neon-cyan/15 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-neon-cyan hover:bg-neon-cyan/25 transition">
-              Sign up
+            <button className="btn-shadow rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200">
+              Sign up free
             </button>
           </SignUpButton>
         </SignedOut>
 
         <SignedIn>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {!tiktokConnected ? (
               <Link
                 href="/api/tiktok/auth"
-                className="rounded-lg border border-neon-pink/45 bg-neon-pink/15 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-neon-pink hover:bg-neon-pink/25 transition"
+                className="btn-shadow-pink rounded-xl bg-brand-pink px-4 py-2 text-xs font-semibold text-white hover:-translate-y-0.5 transition-all duration-200"
               >
-                Lier TikTok
+                🎵 Lier TikTok
               </Link>
             ) : (
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2 rounded-lg border border-neon-green/35 bg-neon-green/10 px-3 py-2">
+                <div className="flex items-center gap-2 rounded-xl border border-brand-teal/30 bg-brand-teal/10 px-3 py-2">
                   {tiktokAvatarUrl && (
                     <img src={tiktokAvatarUrl} alt="TikTok" className="h-5 w-5 rounded-full" />
                   )}
-                  <span className="text-xs font-semibold text-neon-green">
+                  <span className="text-xs font-semibold text-brand-teal">
                     ✓ {tiktokDisplayName || "TikTok lié"}
                   </span>
                 </div>
                 <button
                   onClick={handleUnlink}
                   disabled={unlinking}
-                  className="text-xs text-white/40 hover:text-red-400 transition disabled:opacity-40"
+                  className="text-xs text-ink-faint hover:text-red-400 transition-colors disabled:opacity-40"
                 >
                   {unlinking ? "…" : "Délier"}
                 </button>
@@ -76,7 +79,7 @@ export default function Header({ tiktokConnected, tiktokDisplayName, tiktokAvata
                 )}
               </div>
             )}
-            <UserButton afterSignOutUrl="/" />
+            <UserButton />
           </div>
         </SignedIn>
       </div>

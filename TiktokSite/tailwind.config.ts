@@ -9,25 +9,49 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        void: "#09070d",
-        neon: {
-          green: "#39ff14",
-          pink: "#ff2d95",
-          cyan: "#00f5d4",
+        base: "#0f0f14",
+        surface: "#1a1a24",
+        "surface-2": "#22223a",
+        border: "#2a2a3d",
+        accent: "#7c5cfc",
+        "accent-light": "#a78bfa",
+        brand: {
+          pink: "#ff6b9d",
+          teal: "#00d2a0",
+          yellow: "#ffd166",
+        },
+        ink: {
+          primary: "#f1f1f5",
+          muted: "#a0a0b8",
+          faint: "#4a4a6a",
         },
       },
       fontFamily: {
         display: ["var(--font-display)", "sans-serif"],
         body: ["var(--font-body)", "sans-serif"],
       },
+      borderRadius: {
+        "4xl": "2rem",
+        "5xl": "2.5rem",
+      },
       keyframes: {
-        glowPulse: {
-          "0%, 100%": { boxShadow: "0 0 0 rgba(57,255,20,0.0), 0 0 16px rgba(57,255,20,0.28)" },
-          "50%": { boxShadow: "0 0 0 rgba(57,255,20,0.0), 0 0 32px rgba(255,45,149,0.42)" },
+        float: {
+          "0%, 100%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-8px)" },
+        },
+        pulse_soft: {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.6" },
+        },
+        shimmer: {
+          "0%": { backgroundPosition: "-200% 0" },
+          "100%": { backgroundPosition: "200% 0" },
         },
       },
       animation: {
-        glowPulse: "glowPulse 2.2s ease-in-out infinite",
+        float: "float 3.5s ease-in-out infinite",
+        pulse_soft: "pulse_soft 2.5s ease-in-out infinite",
+        shimmer: "shimmer 2s linear infinite",
       },
     },
   },

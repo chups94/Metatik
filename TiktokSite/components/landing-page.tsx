@@ -1,31 +1,34 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Play, Workflow, Zap } from "lucide-react";
+import { Sparkles, Zap, Bot, Rocket } from "lucide-react";
 import GenerateForm from "./generate-form";
 import Header from "./header";
 
 const demoFrames = [
-  { title: "Molten Burgerverse", tint: "from-neon-pink/40 to-neon-cyan/20" },
-  { title: "Hyperphone Teardown", tint: "from-neon-green/35 to-neon-pink/20" },
-  { title: "Candy Nebula Core", tint: "from-neon-cyan/30 to-neon-green/20" },
+  { title: "Molten Burgerverse", emoji: "🍔", color: "from-accent/30 to-brand-pink/20" },
+  { title: "Hyperphone Teardown", emoji: "📱", color: "from-brand-pink/30 to-brand-yellow/20" },
+  { title: "Candy Nebula Core", emoji: "🍬", color: "from-brand-teal/30 to-accent/20" },
 ];
 
 const steps = [
   {
-    title: "Describe a concept",
-    body: "Enter any object, style, or mood. Your words become the seed for a macro journey.",
-    icon: Zap,
+    title: "Décris un concept",
+    body: "Tape n'importe quel objet, style ou ambiance. Tes mots deviennent la graine d'un voyage macro.",
+    icon: Sparkles,
+    color: "bg-accent/15 text-accent-light",
   },
   {
-    title: "AI pipeline executes",
-    body: "n8n chains Gemini prompt engineering, Veo generation, and TikTok automation behind the scenes.",
-    icon: Workflow,
+    title: "Le pipeline IA s'exécute",
+    body: "n8n chaîne Gemini, Veo et l'automatisation TikTok en coulisses.",
+    icon: Bot,
+    color: "bg-brand-pink/15 text-brand-pink",
   },
   {
-    title: "Auto-publish to TikTok",
-    body: "Your surreal infinite zoom video is rendered and published without manual editing.",
-    icon: Play,
+    title: "Auto-publié sur TikTok",
+    body: "Ta vidéo infinite zoom est rendue et publiée sans aucune édition manuelle.",
+    icon: Rocket,
+    color: "bg-brand-teal/15 text-brand-teal",
   },
 ];
 
@@ -44,86 +47,131 @@ export default function LandingPage({ tiktokConnected, tiktokDisplayName, tiktok
         tiktokAvatarUrl={tiktokAvatarUrl}
       />
 
-      <section className="cyber-grid relative px-6 pb-20 pt-28 md:px-10 md:pb-28 md:pt-36">
-        <div className="mx-auto max-w-6xl">
+      {/* Hero */}
+      <section className="relative px-6 pb-24 pt-28 md:px-10 md:pt-36">
+        {/* Soft glow background */}
+        <div className="pointer-events-none absolute left-1/2 top-1/3 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-[120px]" />
+
+        <div className="relative mx-auto max-w-4xl">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: "easeOut" }}
-            className="mx-auto max-w-3xl text-center"
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="mx-auto max-w-2xl text-center"
           >
-            <p className="mb-6 inline-flex rounded-full border border-neon-cyan/35 bg-neon-cyan/10 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-neon-cyan">
+            <motion.span
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.1, duration: 0.4 }}
+              className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-xs font-semibold text-accent-light"
+            >
+              <Zap className="h-3 w-3" />
               AI TikTok Video Forge
-            </p>
-            <h1 className="font-display text-4xl font-bold leading-tight text-white md:text-6xl">
-              Turn Any Object into a Viral Infinite Zoom TikTok
+            </motion.span>
+
+            <h1 className="font-display text-4xl font-extrabold leading-[1.1] text-ink-primary md:text-6xl">
+              Transforme n&apos;importe quel objet en{" "}
+              <span className="bg-gradient-to-r from-accent to-brand-pink bg-clip-text text-transparent">
+                TikTok viral
+              </span>
             </h1>
-            <p className="mt-6 font-body text-base text-white/70 md:text-lg">
-              Type a concept. Our autonomous AI stack transforms it into surreal macro cinematics and posts
-              it to TikTok for you.
+
+            <p className="mt-5 text-base text-ink-muted md:text-lg">
+              Tape un concept. Notre stack IA autonome le transforme en cinématique macro surréaliste et le poste sur TikTok pour toi.
             </p>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15, duration: 0.65, ease: "easeOut" }}
-            className="mx-auto mt-10 max-w-2xl rounded-2xl border border-white/10 bg-black/45 p-5 backdrop-blur"
+            transition={{ delay: 0.2, duration: 0.5, ease: "easeOut" }}
+            className="card-glow mx-auto mt-10 max-w-xl rounded-3xl border border-border bg-surface p-6"
           >
             <GenerateForm />
           </motion.div>
         </div>
       </section>
 
+      {/* How it works */}
       <section className="px-6 pb-24 md:px-10">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.2fr,1fr]">
-          <div>
-            <h2 className="font-display text-3xl font-semibold text-white md:text-4xl">How It Works</h2>
-            <div className="mt-7 space-y-4">
-              {steps.map((step, index) => {
-                const Icon = step.icon;
-                return (
-                  <motion.article
-                    key={step.title}
-                    initial={{ opacity: 0, x: -16 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: 0.4 }}
-                    transition={{ duration: 0.45, delay: index * 0.1 }}
-                    className="rounded-xl border border-white/10 bg-white/[0.03] p-5"
-                  >
-                    <div className="mb-3 inline-flex rounded-lg bg-neon-pink/20 p-2 text-neon-pink">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="font-display text-xl text-white">{step.title}</h3>
-                    <p className="mt-2 font-body text-sm text-white/70">{step.body}</p>
-                  </motion.article>
-                );
-              })}
-            </div>
-          </div>
+        <div className="mx-auto max-w-5xl">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4 }}
+            className="mb-10 text-center"
+          >
+            <h2 className="font-display text-3xl font-bold text-ink-primary md:text-4xl">
+              Comment ça marche 🪄
+            </h2>
+            <p className="mt-3 text-ink-muted">Trois étapes, zéro effort manuel</p>
+          </motion.div>
 
-          <div>
-            <h2 className="font-display text-3xl font-semibold text-white md:text-4xl">Recent Generations</h2>
-            <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1">
-              {demoFrames.map((frame, index) => (
-                <motion.div
-                  key={frame.title}
-                  initial={{ opacity: 0, y: 18 }}
+          <div className="grid gap-4 md:grid-cols-3">
+            {steps.map((step, index) => {
+              const Icon = step.icon;
+              return (
+                <motion.article
+                  key={step.title}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.35 }}
-                  transition={{ duration: 0.45, delay: index * 0.1 }}
-                  className="relative mx-auto w-full max-w-[240px]"
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{ duration: 0.4, delay: index * 0.1 }}
+                  className="rounded-3xl border border-border bg-surface p-6"
                 >
-                  <div className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-white/15 bg-black/50 p-3">
-                    <div className={`h-full w-full rounded-xl bg-gradient-to-b ${frame.tint} animate-glowPulse`} />
-                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,255,255,0.16),transparent_45%)]" />
-                    <div className="absolute bottom-3 left-3 right-3 rounded-md bg-black/55 p-2 text-center text-xs font-semibold tracking-wide text-white/90">
-                      {frame.title}
-                    </div>
+                  <div className={`mb-4 inline-flex rounded-2xl p-3 ${step.color}`}>
+                    <Icon className="h-5 w-5" />
                   </div>
-                </motion.div>
-              ))}
-            </div>
+                  <div className="mb-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface-2 text-xs font-bold text-ink-muted">
+                    {index + 1}
+                  </div>
+                  <h3 className="mt-2 font-display text-lg font-bold text-ink-primary">{step.title}</h3>
+                  <p className="mt-2 text-sm text-ink-muted">{step.body}</p>
+                </motion.article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Recent generations */}
+      <section className="px-6 pb-32 md:px-10">
+        <div className="mx-auto max-w-5xl">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4 }}
+            className="mb-10 text-center"
+          >
+            <h2 className="font-display text-3xl font-bold text-ink-primary md:text-4xl">
+              Générations récentes ✨
+            </h2>
+          </motion.div>
+
+          <div className="flex justify-center gap-6 flex-wrap">
+            {demoFrames.map((frame, index) => (
+              <motion.div
+                key={frame.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+                whileHover={{ y: -4 }}
+                className="w-full max-w-[180px]"
+              >
+                <div className="relative aspect-[9/16] overflow-hidden rounded-3xl border border-border bg-surface">
+                  <div className={`h-full w-full bg-gradient-to-b ${frame.color} animate-pulse_soft`} />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
+                    <span className="text-3xl animate-float">{frame.emoji}</span>
+                  </div>
+                  <div className="absolute bottom-0 left-0 right-0 rounded-b-3xl bg-surface/80 p-3 text-center text-xs font-semibold text-ink-primary backdrop-blur-sm">
+                    {frame.title}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
