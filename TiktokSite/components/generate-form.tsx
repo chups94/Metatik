@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Loader2, Sparkles, WandSparkles } from "lucide-react";
+import { Loader2, WandSparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
@@ -17,9 +17,10 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
   const [status, setStatus] = useState<SubmitState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const disabled = useMemo(() => {
-    return status === "loading" || concept.trim().length < 3;
-  }, [concept, status]);
+  const disabled = useMemo(
+    () => status === "loading" || concept.trim().length < 3,
+    [concept, status],
+  );
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -54,7 +55,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
           setStatus("no_tiktok");
         } else {
           setStatus("error");
-          setErrorMessage(data.error ?? "Could not generate video.");
+          setErrorMessage(data.error ?? "Une erreur est survenue.");
         }
         return;
       }
@@ -63,34 +64,32 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
       setConcept("");
     } catch {
       setStatus("error");
-      setErrorMessage("Network error. Please try again.");
+      setErrorMessage("Erreur réseau. Réessaie dans quelques instants.");
     }
   };
 
   return (
     <form onSubmit={onSubmit} className="w-full space-y-3">
       <label htmlFor="concept" className="sr-only">
-        Enter your TikTok concept
+        Décris ta vidéo TikTok
       </label>
 
-      <div className="relative">
-        <Sparkles className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-accent-light" />
-        <input
-          id="concept"
-          name="concept"
-          value={concept}
-          onChange={(event) => setConcept(event.target.value)}
-          placeholder="Ex: Double smash burger, iPhone 17 Pro Max, neon jellyfish city..."
-          className="w-full rounded-2xl border border-border bg-surface-2 py-4 pl-11 pr-4 text-sm text-ink-primary placeholder:text-ink-faint outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20"
-        />
-      </div>
+      <input
+        id="concept"
+        name="concept"
+        value={concept}
+        onChange={(e) => setConcept(e.target.value)}
+        placeholder="Décris ta vidéo... Un chat qui danse, un burger en gros plan, un skit drôle..."
+        disabled={status === "loading"}
+        className="w-full rounded-xl border border-border bg-surface-2 px-4 py-4 text-sm text-ink-primary placeholder:text-ink-faint outline-none transition focus:border-accent/50 focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
+      />
 
       <motion.button
-        whileHover={{ scale: disabled ? 1 : 1.02, y: disabled ? 0 : -2 }}
-        whileTap={{ scale: disabled ? 1 : 0.97 }}
+        whileHover={{ scale: disabled ? 1 : 1.01 }}
+        whileTap={{ scale: disabled ? 1 : 0.98 }}
         type="submit"
         disabled={disabled}
-        className="btn-shadow flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3.5 font-display text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all duration-200"
+        className="btn-shadow flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-4 font-display text-sm font-bold text-white transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
       >
         {status === "loading" ? (
           <>
@@ -100,19 +99,24 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
         ) : (
           <>
             <WandSparkles className="h-4 w-4" />
-            Generate Video
+            Générer &amp; Poster
           </>
         )}
       </motion.button>
 
       <div className="min-h-8 text-sm">
+        {status === "loading" && (
+          <p className="text-center text-xs text-ink-muted">
+            ✨ L&apos;IA génère ta vidéo, ça prend quelques minutes…
+          </p>
+        )}
         {status === "success" && (
-          <p className="rounded-xl border border-brand-teal/25 bg-brand-teal/10 px-4 py-2 text-brand-teal">
-            🎉 Concept envoyé ! Ta vidéo sera publiée sur TikTok dans quelques minutes.
+          <p className="rounded-xl border border-brand-teal/25 bg-brand-teal/10 px-4 py-2.5 text-brand-teal">
+            🎉 Vidéo en cours de génération ! Elle sera publiée sur ton TikTok dans quelques minutes.
           </p>
         )}
         {status === "no_tiktok" && (
-          <p className="rounded-xl border border-brand-pink/25 bg-brand-pink/10 px-4 py-2 text-brand-pink">
+          <p className="rounded-xl border border-brand-pink/25 bg-brand-pink/10 px-4 py-2.5 text-brand-pink">
             Ton compte TikTok n&apos;est pas lié.{" "}
             <Link href="/api/tiktok/auth" className="font-semibold underline">
               Connecte-le ici
@@ -120,7 +124,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
           </p>
         )}
         {status === "not_signed_in" && (
-          <p className="rounded-xl border border-accent/25 bg-accent/10 px-4 py-2 text-accent-light">
+          <p className="rounded-xl border border-accent/25 bg-accent/10 px-4 py-2.5 text-accent-light">
             Connecte-toi pour générer une vidéo.{" "}
             <Link href="/sign-in" className="font-semibold underline">
               Se connecter
@@ -128,13 +132,8 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
           </p>
         )}
         {status === "error" && (
-          <p className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-2 text-red-400">
+          <p className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-2.5 text-red-400">
             {errorMessage}
-          </p>
-        )}
-        {status === "loading" && (
-          <p className="text-ink-muted text-center text-xs">
-            ✨ Synchronisation avec le pipeline IA…
           </p>
         )}
       </div>

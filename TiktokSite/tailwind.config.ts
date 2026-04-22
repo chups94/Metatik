@@ -9,26 +9,26 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        base: "#0f0f14",
-        surface: "#1a1a24",
-        "surface-2": "#22223a",
-        border: "#2a2a3d",
-        accent: "#7c5cfc",
-        "accent-light": "#a78bfa",
+        base: "#000000",
+        surface: "#121212",
+        "surface-2": "#1E1E1E",
+        border: "#2A2A2A",
+        accent: "#FF0050",
+        "accent-light": "#FF4D7E",
         brand: {
+          teal: "#00F2EA",
           pink: "#ff6b9d",
-          teal: "#00d2a0",
           yellow: "#ffd166",
         },
         ink: {
-          primary: "#f1f1f5",
-          muted: "#a0a0b8",
-          faint: "#4a4a6a",
+          primary: "#FFFFFF",
+          muted: "#8A8A8A",
+          faint: "#444444",
         },
       },
       fontFamily: {
-        display: ["var(--font-display)", "sans-serif"],
-        body: ["var(--font-body)", "sans-serif"],
+        display: ["var(--font-sans)", "sans-serif"],
+        body: ["var(--font-sans)", "sans-serif"],
       },
       borderRadius: {
         "4xl": "2rem",
@@ -43,15 +43,10 @@ const config: Config = {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.6" },
         },
-        shimmer: {
-          "0%": { backgroundPosition: "-200% 0" },
-          "100%": { backgroundPosition: "200% 0" },
-        },
       },
       animation: {
         float: "float 3.5s ease-in-out infinite",
         pulse_soft: "pulse_soft 2.5s ease-in-out infinite",
-        shimmer: "shimmer 2s linear infinite",
       },
     },
   },

@@ -8,17 +8,9 @@
 
 body {
   min-height: 100vh;
-  background: #0f0f14;
-}
-
-.card-glow {
-  box-shadow: 0 0 0 1px rgba(124, 92, 252, 0.12), 0 8px 32px rgba(0, 0, 0, 0.4);
+  background: #000000;
 }
 
 .btn-shadow {
-  box-shadow: 0 4px 14px rgba(124, 92, 252, 0.35);
-}
-
-.btn-shadow-pink {
-  box-shadow: 0 4px 14px rgba(255, 107, 157, 0.35);
+  box-shadow: 0 4px 20px rgba(255, 0, 80, 0.35);
 }
