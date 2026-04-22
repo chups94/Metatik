@@ -112,6 +112,10 @@ export async function GET(request: NextRequest) {
 
     redirect("/?tiktok=success");
   } catch (error) {
+    // redirect() in Next.js throws internally — must re-throw so it isn't swallowed
+    if ((error as { digest?: string })?.digest?.startsWith("NEXT_REDIRECT")) {
+      throw error;
+    }
     console.error("TikTok callback error:", error);
     redirect("/?tiktok=error");
   }
