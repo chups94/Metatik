@@ -1,9 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Sparkles, Zap, Bot, Rocket } from "lucide-react";
+import { Sparkles, Zap, Bot, Rocket, X } from "lucide-react";
 import GenerateForm from "./generate-form";
 import Header from "./header";
+import { useEffect, useState } from "react";
 
 const demoFrames = [
   { title: "Molten Burgerverse", emoji: "🍔", color: "from-accent/30 to-brand-pink/20" },
@@ -41,6 +42,22 @@ type LandingPageProps = {
 };
 
 export default function LandingPage({ tiktokConnected, tiktokDisplayName, tiktokAvatarUrl, isSignedIn, tiktokStatus }: LandingPageProps) {
+  const [bannerVisible, setBannerVisible] = useState(Boolean(tiktokStatus));
+
+  useEffect(() => {
+    if (!tiktokStatus) return;
+    const timer = setTimeout(() => setBannerVisible(false), 5000);
+    return () => clearTimeout(timer);
+  }, [tiktokStatus]);
+
+  const bannerConfig = tiktokStatus === "already_linked"
+    ? { border: "border-brand-pink/40", bg: "bg-brand-pink/10", title: "⚠️ Compte TikTok déjà utilisé", titleColor: "text-brand-pink", body: "Ce compte TikTok est déjà lié à un autre compte MetaTik. Utilise un autre compte TikTok ou contacte le support." }
+    : tiktokStatus === "error"
+    ? { border: "border-red-500/40", bg: "bg-red-500/10", title: "❌ Erreur de connexion TikTok", titleColor: "text-red-400", body: "La connexion à TikTok a échoué. Réessaie ou contacte le support si le problème persiste." }
+    : tiktokStatus === "success"
+    ? { border: "border-brand-teal/40", bg: "bg-brand-teal/10", title: "🎵 TikTok connecté avec succès !", titleColor: "text-brand-teal", body: null }
+    : null;
+
   return (
     <main className="relative overflow-hidden">
       <Header
@@ -49,32 +66,20 @@ export default function LandingPage({ tiktokConnected, tiktokDisplayName, tiktok
         tiktokAvatarUrl={tiktokAvatarUrl}
       />
 
-      {tiktokStatus === "already_linked" && (
+      {bannerVisible && bannerConfig && (
         <div className="fixed left-1/2 top-20 z-40 w-full max-w-lg -translate-x-1/2 px-4">
-          <div className="rounded-2xl border border-brand-pink/40 bg-brand-pink/10 px-5 py-4 shadow-lg backdrop-blur-sm">
-            <p className="text-sm font-semibold text-brand-pink">⚠️ Compte TikTok déjà utilisé</p>
-            <p className="mt-1 text-xs text-ink-muted">
-              Ce compte TikTok est déjà lié à un autre compte MetaTik. Utilise un autre compte TikTok ou contacte le support.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {tiktokStatus === "error" && (
-        <div className="fixed left-1/2 top-20 z-40 w-full max-w-lg -translate-x-1/2 px-4">
-          <div className="rounded-2xl border border-red-500/40 bg-red-500/10 px-5 py-4 shadow-lg backdrop-blur-sm">
-            <p className="text-sm font-semibold text-red-400">❌ Erreur de connexion TikTok</p>
-            <p className="mt-1 text-xs text-ink-muted">
-              La connexion à TikTok a échoué. Réessaie ou contacte le support si le problème persiste.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {tiktokStatus === "success" && (
-        <div className="fixed left-1/2 top-20 z-40 w-full max-w-lg -translate-x-1/2 px-4">
-          <div className="rounded-2xl border border-brand-teal/40 bg-brand-teal/10 px-5 py-4 shadow-lg backdrop-blur-sm">
-            <p className="text-sm font-semibold text-brand-teal">🎵 TikTok connecté avec succès !</p>
+          <div className={`relative rounded-2xl border ${bannerConfig.border} ${bannerConfig.bg} px-5 py-4 shadow-lg backdrop-blur-sm`}>
+            <button
+              onClick={() => setBannerVisible(false)}
+              className="absolute right-3 top-3 text-ink-faint hover:text-ink-primary transition-colors"
+              aria-label="Fermer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <p className={`text-sm font-semibold pr-6 ${bannerConfig.titleColor}`}>{bannerConfig.title}</p>
+            {bannerConfig.body && (
+              <p className="mt-1 text-xs text-ink-muted">{bannerConfig.body}</p>
+            )}
           </div>
         </div>
       )}
