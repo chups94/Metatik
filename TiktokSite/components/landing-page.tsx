@@ -37,9 +37,10 @@ type LandingPageProps = {
   tiktokDisplayName?: string | null;
   tiktokAvatarUrl?: string | null;
   isSignedIn: boolean;
+  tiktokStatus?: string | null;
 };
 
-export default function LandingPage({ tiktokConnected, tiktokDisplayName, tiktokAvatarUrl, isSignedIn }: LandingPageProps) {
+export default function LandingPage({ tiktokConnected, tiktokDisplayName, tiktokAvatarUrl, isSignedIn, tiktokStatus }: LandingPageProps) {
   return (
     <main className="relative overflow-hidden">
       <Header
@@ -47,6 +48,36 @@ export default function LandingPage({ tiktokConnected, tiktokDisplayName, tiktok
         tiktokDisplayName={tiktokDisplayName}
         tiktokAvatarUrl={tiktokAvatarUrl}
       />
+
+      {tiktokStatus === "already_linked" && (
+        <div className="fixed left-1/2 top-20 z-40 w-full max-w-lg -translate-x-1/2 px-4">
+          <div className="rounded-2xl border border-brand-pink/40 bg-brand-pink/10 px-5 py-4 shadow-lg backdrop-blur-sm">
+            <p className="text-sm font-semibold text-brand-pink">⚠️ Compte TikTok déjà utilisé</p>
+            <p className="mt-1 text-xs text-ink-muted">
+              Ce compte TikTok est déjà lié à un autre compte MetaTik. Utilise un autre compte TikTok ou contacte le support.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {tiktokStatus === "error" && (
+        <div className="fixed left-1/2 top-20 z-40 w-full max-w-lg -translate-x-1/2 px-4">
+          <div className="rounded-2xl border border-red-500/40 bg-red-500/10 px-5 py-4 shadow-lg backdrop-blur-sm">
+            <p className="text-sm font-semibold text-red-400">❌ Erreur de connexion TikTok</p>
+            <p className="mt-1 text-xs text-ink-muted">
+              La connexion à TikTok a échoué. Réessaie ou contacte le support si le problème persiste.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {tiktokStatus === "success" && (
+        <div className="fixed left-1/2 top-20 z-40 w-full max-w-lg -translate-x-1/2 px-4">
+          <div className="rounded-2xl border border-brand-teal/40 bg-brand-teal/10 px-5 py-4 shadow-lg backdrop-blur-sm">
+            <p className="text-sm font-semibold text-brand-teal">🎵 TikTok connecté avec succès !</p>
+          </div>
+        </div>
+      )}
 
       {/* Hero */}
       <section className="relative px-6 pb-24 pt-28 md:px-10 md:pt-36">

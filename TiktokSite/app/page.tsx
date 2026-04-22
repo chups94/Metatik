@@ -4,8 +4,13 @@ import { ensureUserWithZernioProfile } from "@/lib/onboarding";
 import { currentUser } from "@clerk/nextjs/server";
 import LandingPage from "../components/landing-page";
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ tiktok?: string }>;
+}) {
   const { userId } = await auth();
+  const { tiktok } = await searchParams;
 
   let tiktokConnected = false;
   let tiktokDisplayName: string | null = null;
@@ -35,6 +40,7 @@ export default async function Page() {
       tiktokDisplayName={tiktokDisplayName}
       tiktokAvatarUrl={tiktokAvatarUrl}
       isSignedIn={Boolean(userId)}
+      tiktokStatus={tiktok ?? null}
     />
   );
 }
