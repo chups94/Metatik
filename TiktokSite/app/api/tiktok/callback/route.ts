@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
 
     if (existingAccount && existingAccount.userId !== user!.id) {
       console.error("TikTok account already linked to another user");
-      redirect("/dashboard?error=tiktok_already_linked");
+      redirect("/?tiktok=already_linked");
     }
 
     // If current user already has a different TikTok account, remove it first
