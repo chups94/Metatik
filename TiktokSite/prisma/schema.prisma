@@ -17,6 +17,7 @@ model User {
   tiktokAccount   TikTokAccount?
   videos          Video[]
   creativeProfile CreativeProfile?
+  schedules       Schedule[]
 }
 
 model TikTokAccount {
@@ -67,4 +68,25 @@ model CreativeProfile {
   language    String   @default("fr")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model Schedule {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prompt         String    @db.Text
+  frequency      String
+  time           String
+  timezone       String    @default("Europe/Paris")
+  active         Boolean   @default(true)
+  previewMode    Boolean   @default(false)
+  duration       Int       @default(8)
+  style          String?
+  tone           String?
+  language       String    @default("fr")
+  customHashtags String?   @db.Text
+  lastRunAt      DateTime?
+  nextRunAt      DateTime
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }
