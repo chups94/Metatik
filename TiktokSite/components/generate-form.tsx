@@ -1,21 +1,62 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Loader2, WandSparkles } from "lucide-react";
+import { Loader2, WandSparkles, ChevronDown, ChevronUp } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
 type SubmitState = "idle" | "loading" | "success" | "error" | "no_tiktok" | "not_signed_in";
 
+type CreativeProfileData = {
+  style?: string | null;
+  tone?: string | null;
+  language?: string | null;
+} | null;
+
 type Props = {
   tiktokConnected: boolean;
   isSignedIn: boolean;
+  creativeProfile?: CreativeProfileData;
 };
 
-export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
+const STYLES = [
+  { value: "", label: "Auto" },
+  { value: "humor", label: "Humour / Skit" },
+  { value: "cinematic", label: "Cinématique" },
+  { value: "showcase", label: "Showcase produit" },
+  { value: "motivation", label: "Motivation" },
+  { value: "asmr", label: "ASMR / Satisfying" },
+  { value: "educational", label: "Éducatif" },
+];
+
+const TONES = [
+  { value: "", label: "Auto" },
+  { value: "hype", label: "Hype" },
+  { value: "calm", label: "Calme" },
+  { value: "funny", label: "Drôle" },
+  { value: "dramatic", label: "Dramatique" },
+  { value: "mysterious", label: "Mystérieux" },
+];
+
+const LANGUAGES = [
+  { value: "fr", label: "Français" },
+  { value: "en", label: "English" },
+  { value: "es", label: "Español" },
+  { value: "ar", label: "العربية" },
+];
+
+export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProfile }: Props) {
   const [concept, setConcept] = useState("");
   const [status, setStatus] = useState<SubmitState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showOptions, setShowOptions] = useState(false);
+
+  // Options — pre-filled from creative profile
+  const [duration, setDuration] = useState("8");
+  const [style, setStyle] = useState(creativeProfile?.style ?? "");
+  const [tone, setTone] = useState(creativeProfile?.tone ?? "");
+  const [language, setLanguage] = useState(creativeProfile?.language ?? "fr");
+  const [hashtags, setHashtags] = useState("");
 
   const disabled = useMemo(
     () => status === "loading" || concept.trim().length < 3,
@@ -38,6 +79,8 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
       return;
     }
 
+    const customHashtags = hashtags.trim().split(/\s+/).filter(Boolean);
+
     try {
       setStatus("loading");
       setErrorMessage(null);
@@ -45,7 +88,14 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
       const response = await fetch("/api/videos/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: trimmed }),
+        body: JSON.stringify({
+          prompt: trimmed,
+          duration: Number(duration),
+          style: style || null,
+          tone: tone || null,
+          language,
+          customHashtags,
+        }),
       });
 
       const data = await response.json();
@@ -68,6 +118,9 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
     }
   };
 
+  const selectClass =
+    "w-full rounded-xl border border-border bg-surface-2 px-3 py-2 text-xs text-ink-primary outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20";
+
   return (
     <form onSubmit={onSubmit} className="w-full space-y-3">
       <label htmlFor="concept" className="sr-only">
@@ -83,6 +136,69 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
         disabled={status === "loading"}
         className="w-full rounded-xl border border-border bg-surface-2 px-4 py-4 text-sm text-ink-primary placeholder:text-ink-faint outline-none transition focus:border-accent/50 focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
       />
+
+      {/* Advanced options accordion */}
+      <button
+        type="button"
+        onClick={() => setShowOptions((v) => !v)}
+        className="flex w-full items-center justify-between rounded-xl border border-border px-4 py-2.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink-primary"
+      >
+        <span>⚙️ Options avancées</span>
+        {showOptions ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+      </button>
+
+      {showOptions && (
+        <div className="rounded-xl border border-border bg-surface-2 p-4 space-y-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div>
+              <label className="mb-1 block text-xs text-ink-faint">Durée</label>
+              <select value={duration} onChange={(e) => setDuration(e.target.value)} className={selectClass}>
+                <option value="4">4s</option>
+                <option value="6">6s</option>
+                <option value="8">8s</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs text-ink-faint">Style</label>
+              <select value={style} onChange={(e) => setStyle(e.target.value)} className={selectClass}>
+                {STYLES.map((s) => (
+                  <option key={s.value} value={s.value}>{s.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs text-ink-faint">Ton</label>
+              <select value={tone} onChange={(e) => setTone(e.target.value)} className={selectClass}>
+                {TONES.map((t) => (
+                  <option key={t.value} value={t.value}>{t.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs text-ink-faint">Langue</label>
+              <select value={language} onChange={(e) => setLanguage(e.target.value)} className={selectClass}>
+                {LANGUAGES.map((l) => (
+                  <option key={l.value} value={l.value}>{l.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs text-ink-faint">Hashtags personnalisés</label>
+            <input
+              type="text"
+              value={hashtags}
+              onChange={(e) => setHashtags(e.target.value)}
+              placeholder="#MonHashtag #Viral #FYP"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink-primary placeholder:text-ink-faint outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20"
+            />
+          </div>
+        </div>
+      )}
 
       <motion.button
         whileHover={{ scale: disabled ? 1 : 1.01 }}

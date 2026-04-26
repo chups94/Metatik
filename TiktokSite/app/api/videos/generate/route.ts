@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getValidAccessToken } from "@/lib/tiktok";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = prisma as any;
+
 export async function POST(request: NextRequest) {
   const { userId } = await auth();
   if (!userId) {
@@ -16,6 +19,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Prompt is required." }, { status: 400 });
   }
 
+  const duration = Number(body.duration) || 8;
+  const style: string | null = body.style || null;
+  const tone: string | null = body.tone || null;
+  const language: string = body.language || "fr";
+  const customHashtags: string[] = Array.isArray(body.customHashtags) ? body.customHashtags : [];
+
   const user = await prisma.user.findUnique({
     where: { clerkUserId: userId },
     include: { tiktokAccount: true },
@@ -27,6 +36,13 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
+
+  const profile = await db.creativeProfile.findUnique({ where: { userId: user.id } }) as {
+    description: string | null;
+    style: string | null;
+    tone: string | null;
+    language: string;
+  } | null;
 
   const tokenResult = await getValidAccessToken(userId);
   if (!tokenResult) {
@@ -42,6 +58,10 @@ export async function POST(request: NextRequest) {
       tiktokAccountId: user.tiktokAccount.id,
       prompt,
       status: "pending",
+      duration,
+      style: style || profile?.style || null,
+      tone: tone || profile?.tone || null,
+      language: language || profile?.language || "fr",
     },
   });
 
@@ -74,6 +94,14 @@ export async function POST(request: NextRequest) {
         tiktokOpenId: tokenResult.openId,
         tiktokAccessToken: tokenResult.accessToken,
         callbackUrl,
+        options: {
+          duration,
+          style: style || profile?.style || "auto",
+          tone: tone || profile?.tone || "auto",
+          language: language || profile?.language || "fr",
+          customHashtags,
+          creativeProfile: profile?.description || null,
+        },
         message: { text: prompt },
       }),
       cache: "no-store",

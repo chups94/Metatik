@@ -21,6 +21,7 @@ type LandingPageProps = {
   tiktokAvatarUrl?: string | null;
   isSignedIn: boolean;
   tiktokStatus?: string | null;
+  creativeProfile?: { style: string | null; tone: string | null; language: string } | null;
 };
 
 export default function LandingPage({
@@ -29,6 +30,7 @@ export default function LandingPage({
   tiktokAvatarUrl,
   isSignedIn,
   tiktokStatus,
+  creativeProfile,
 }: LandingPageProps) {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [bannerVisible, setBannerVisible] = useState(Boolean(tiktokStatus));
@@ -144,7 +146,7 @@ export default function LandingPage({
             transition={{ delay: 0.2, duration: 0.5 }}
             className="mx-auto mt-10 max-w-xl rounded-2xl border border-border bg-surface p-6"
           >
-            <GenerateForm tiktokConnected={tiktokConnected} isSignedIn={isSignedIn} />
+            <GenerateForm tiktokConnected={tiktokConnected} isSignedIn={isSignedIn} creativeProfile={creativeProfile} />
           </motion.div>
         </div>
       </section>
