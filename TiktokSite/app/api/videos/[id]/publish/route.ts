@@ -14,12 +14,16 @@ export async function POST(
 
   const { id } = await params;
 
-  const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
+  const user = await prisma.user.findUnique({
+    where: { clerkUserId: userId },
+    include: { tiktokAccount: true },
+  });
   if (!user) {
     return NextResponse.json({ error: "User not found." }, { status: 404 });
   }
 
-  const video = await prisma.video.findUnique({ where: { id } });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const video = await prisma.video.findUnique({ where: { id } }) as any;
   if (!video || video.userId !== user.id) {
     return NextResponse.json({ error: "Video not found." }, { status: 404 });
   }
@@ -35,6 +39,10 @@ export async function POST(
     return NextResponse.json({ error: "No video URL available." }, { status: 400 });
   }
 
+  if (!user.tiktokAccount) {
+    return NextResponse.json({ error: "No TikTok account linked." }, { status: 400 });
+  }
+
   const body = await request.json().catch(() => ({}));
   const caption: string = body.caption ?? video.videoCaption ?? "";
   const hashtags: string = body.hashtags ?? video.videoHashtags ?? "";
@@ -47,62 +55,67 @@ export async function POST(
     );
   }
 
-  const title = [caption, hashtags].filter(Boolean).join(" ").slice(0, 2200) || "MetaTik video";
+  const appUrl =
+    process.env.NEXT_PUBLIC_APP_URL ??
+    `https://${request.headers.get("host")}`;
 
-  let publishId: string | null = null;
+  const webhookUrl =
+    process.env.N8N_PUBLISH_WEBHOOK_URL ??
+    (process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL ?? "").replace("generate-video", "publish-video");
+
+  if (!webhookUrl) {
+    await prisma.video.update({
+      where: { id },
+      data: { status: "failed", errorMessage: "Publish webhook URL not configured." },
+    });
+    return NextResponse.json({ error: "Publish pipeline not configured." }, { status: 500 });
+  }
+
+  const webhookSecret =
+    process.env.N8N_WEBHOOK_SECRET ?? "wh_MetaTik2026_xK9qP3mZnR7";
+
   try {
-    const tiktokRes = await fetch("https://open.tiktokapis.com/v2/post/publish/video/init/", {
+    const webhookRes = await fetch(webhookUrl, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${tokenResult.accessToken}`,
+        "X-Webhook-Secret": webhookSecret,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        post_info: {
-          title,
-          privacy_level: "SELF_ONLY",
-          disable_duet: false,
-          disable_comment: false,
-          disable_stitch: false,
-          video_cover_timestamp_ms: 1000,
-        },
-        source_info: {
-          source: "PULL_FROM_URL",
-          video_url: video.videoUrl,
-        },
+        videoId: video.id,
+        videoUrl: video.videoUrl,
+        caption,
+        hashtags,
+        tiktokAccessToken: tokenResult.accessToken,
+        tiktokOpenId: user.tiktokAccount.tiktokOpenId,
+        callbackUrl: `${appUrl}/api/videos/${video.id}/callback`,
       }),
       cache: "no-store",
     });
 
-    const tiktokData = await tiktokRes.json();
-
-    if (!tiktokRes.ok || tiktokData.error?.code !== "ok") {
-      const errMsg = tiktokData.error?.message ?? `TikTok API error ${tiktokRes.status}`;
+    if (!webhookRes.ok) {
       await prisma.video.update({
         where: { id },
-        data: { status: "failed", errorMessage: errMsg },
+        data: { status: "failed", errorMessage: `Publish webhook failed: ${webhookRes.status}` },
       });
-      return NextResponse.json({ error: errMsg }, { status: 502 });
+      return NextResponse.json({ error: "Failed to trigger publish pipeline." }, { status: 502 });
     }
-
-    publishId = tiktokData.data?.publish_id ?? null;
   } catch {
     await prisma.video.update({
       where: { id },
-      data: { status: "failed", errorMessage: "Network error reaching TikTok API." },
+      data: { status: "failed", errorMessage: "Network error reaching publish webhook." },
     });
-    return NextResponse.json({ error: "Could not reach TikTok API." }, { status: 502 });
+    return NextResponse.json({ error: "Could not reach the publish pipeline." }, { status: 502 });
   }
 
   await prisma.video.update({
     where: { id },
     data: {
       status: "publishing",
-      ...(publishId ? { tiktokPostId: publishId } : {}),
       videoCaption: caption || null,
       videoHashtags: hashtags || null,
     },
   });
 
-  return NextResponse.json({ success: true, publishId });
+  return NextResponse.json({ success: true });
 }

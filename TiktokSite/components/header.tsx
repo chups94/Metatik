@@ -2,7 +2,7 @@
 
 import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Film, HelpCircle, User } from "lucide-react";
 
 type HeaderProps = {
@@ -20,6 +20,19 @@ export default function Header({
 }: HeaderProps) {
   const [unlinking, setUnlinking] = useState(false);
   const [unlinkError, setUnlinkError] = useState<string | null>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+        setUnlinkError(null);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   async function handleUnlink() {
     setUnlinking(true);
@@ -60,7 +73,6 @@ export default function Header({
 
         <SignedIn>
           <div className="flex items-center gap-2">
-            {/* "Comment ça marche ?" — visible only when signed in */}
             <Link
               href="/dashboard"
               className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-ink-muted transition-all duration-200 hover:border-border/60 hover:text-ink-primary"
@@ -95,8 +107,11 @@ export default function Header({
                 🎵 Lier TikTok
               </Link>
             ) : (
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2 rounded-xl border border-brand-teal/30 bg-brand-teal/10 px-3 py-2">
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  onClick={() => { setDropdownOpen((v) => !v); setUnlinkError(null); }}
+                  className="flex items-center gap-2 rounded-xl border border-brand-teal/30 bg-brand-teal/10 px-3 py-2 transition-colors hover:bg-brand-teal/20"
+                >
                   {tiktokAvatarUrl && (
                     <img
                       src={tiktokAvatarUrl}
@@ -107,16 +122,24 @@ export default function Header({
                   <span className="text-xs font-semibold text-brand-teal">
                     ✓ {tiktokDisplayName || "TikTok lié"}
                   </span>
-                </div>
-                <button
-                  onClick={handleUnlink}
-                  disabled={unlinking}
-                  className="text-xs text-ink-faint transition-colors hover:text-red-400 disabled:opacity-40"
-                >
-                  {unlinking ? "…" : "Délier"}
                 </button>
-                {unlinkError && (
-                  <span className="text-xs text-red-400">{unlinkError}</span>
+
+                {dropdownOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-52 rounded-2xl border border-border bg-surface p-3 shadow-lg backdrop-blur-sm">
+                    <p className="mb-2 truncate text-xs text-ink-faint">
+                      {tiktokDisplayName || "TikTok lié"}
+                    </p>
+                    <button
+                      onClick={handleUnlink}
+                      disabled={unlinking}
+                      className="w-full rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-400 transition-colors hover:bg-red-500/20 disabled:opacity-50"
+                    >
+                      {unlinking ? "Déliaison…" : "🔗 Délier ce compte TikTok"}
+                    </button>
+                    {unlinkError && (
+                      <p className="mt-2 text-center text-xs text-red-400">{unlinkError}</p>
+                    )}
+                  </div>
                 )}
               </div>
             )}
