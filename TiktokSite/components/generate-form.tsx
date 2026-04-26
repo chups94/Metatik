@@ -57,6 +57,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
   const [tone, setTone] = useState(creativeProfile?.tone ?? "");
   const [language, setLanguage] = useState(creativeProfile?.language ?? "fr");
   const [hashtags, setHashtags] = useState("");
+  const [previewMode, setPreviewMode] = useState(false);
 
   const disabled = useMemo(
     () => status === "loading" || concept.trim().length < 3,
@@ -95,6 +96,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
           tone: tone || null,
           language,
           customHashtags,
+          previewMode,
         }),
       });
 
@@ -200,6 +202,25 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
         </div>
       )}
 
+      {/* Preview mode toggle */}
+      <label className="flex cursor-pointer items-center justify-between rounded-xl border border-border px-4 py-3">
+        <div>
+          <span className="text-xs font-semibold text-ink-primary">👁️ Prévisualiser avant de poster</span>
+          <p className="mt-0.5 text-xs text-ink-faint">Vérifiez votre vidéo avant qu&apos;elle soit publiée sur TikTok</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={previewMode}
+          onClick={() => setPreviewMode((v) => !v)}
+          className={`relative ml-4 h-6 w-11 flex-shrink-0 rounded-full transition-colors duration-200 focus:outline-none ${previewMode ? "bg-accent" : "bg-border"}`}
+        >
+          <span
+            className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${previewMode ? "translate-x-5" : "translate-x-0"}`}
+          />
+        </button>
+      </label>
+
       <motion.button
         whileHover={{ scale: disabled ? 1 : 1.01 }}
         whileTap={{ scale: disabled ? 1 : 0.98 }}
@@ -228,7 +249,9 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
         )}
         {status === "success" && (
           <p className="rounded-xl border border-brand-teal/25 bg-brand-teal/10 px-4 py-2.5 text-brand-teal">
-            🎉 Vidéo en cours de génération ! Elle sera publiée sur ton TikTok dans quelques minutes.
+            {previewMode
+              ? <>🎬 Vidéo en cours de génération ! Retrouve-la dans ton <Link href="/dashboard" className="font-semibold underline">tableau de bord</Link> pour la valider.</>
+              : "🎉 Vidéo en cours de génération ! Elle sera publiée sur ton TikTok dans quelques minutes."}
           </p>
         )}
         {status === "no_tiktok" && (

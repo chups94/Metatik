@@ -24,6 +24,7 @@ export async function POST(request: NextRequest) {
   const tone: string | null = body.tone || null;
   const language: string = body.language || "fr";
   const customHashtags: string[] = Array.isArray(body.customHashtags) ? body.customHashtags : [];
+  const previewMode: boolean = Boolean(body.previewMode);
 
   const user = await prisma.user.findUnique({
     where: { clerkUserId: userId },
@@ -62,6 +63,7 @@ export async function POST(request: NextRequest) {
       style: style || profile?.style || null,
       tone: tone || profile?.tone || null,
       language: language || profile?.language || "fr",
+      previewMode,
     },
   });
 
@@ -90,7 +92,8 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         videoId: video.id,
         prompt,
-        useDirectApi: true,
+        useDirectApi: !previewMode,
+        previewMode,
         tiktokOpenId: tokenResult.openId,
         tiktokAccessToken: tokenResult.accessToken,
         callbackUrl,

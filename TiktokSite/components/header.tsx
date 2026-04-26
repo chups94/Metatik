@@ -3,7 +3,7 @@
 import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { useState } from "react";
-import { HelpCircle, User } from "lucide-react";
+import { Film, HelpCircle, User } from "lucide-react";
 
 type HeaderProps = {
   tiktokConnected: boolean;
@@ -61,6 +61,14 @@ export default function Header({
         <SignedIn>
           <div className="flex items-center gap-2">
             {/* "Comment ça marche ?" — visible only when signed in */}
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-ink-muted transition-all duration-200 hover:border-border/60 hover:text-ink-primary"
+            >
+              <Film className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Mes vidéos</span>
+            </Link>
+
             <Link
               href="/profile"
               className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-ink-muted transition-all duration-200 hover:border-border/60 hover:text-ink-primary"

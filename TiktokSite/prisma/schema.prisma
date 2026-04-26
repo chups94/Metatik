@@ -49,6 +49,10 @@ model Video {
   style           String?
   tone            String?
   language        String        @default("fr")
+  videoUrl        String?       @db.Text
+  videoCaption    String?       @db.Text
+  videoHashtags   String?       @db.Text
+  previewMode     Boolean       @default(false)
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 }
