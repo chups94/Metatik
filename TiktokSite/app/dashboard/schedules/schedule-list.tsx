@@ -253,9 +253,35 @@ function CreateForm({ onCreated }: { onCreated: () => void }) {
   );
 }
 
+function scheduleToEditForm(s: Schedule): CreateFormData {
+  let hashtags = "";
+  if (s.customHashtags) {
+    try { hashtags = (JSON.parse(s.customHashtags) as string[]).join(" "); } catch { hashtags = ""; }
+  }
+  return {
+    prompt: s.prompt,
+    frequency: s.frequency,
+    time: s.time,
+    duration: String(s.duration),
+    style: s.style ?? "",
+    tone: s.tone ?? "",
+    language: s.language,
+    hashtags,
+    previewMode: s.previewMode,
+  };
+}
+
 function ScheduleCard({ schedule, onRefresh }: { schedule: Schedule; onRefresh: () => void }) {
   const [toggling, setToggling] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editForm, setEditForm] = useState<CreateFormData>(() => scheduleToEditForm(schedule));
+  const [saving, setSaving] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  function setEdit<K extends keyof CreateFormData>(key: K, value: CreateFormData[K]) {
+    setEditForm((f) => ({ ...f, [key]: value }));
+  }
 
   async function handleToggle() {
     setToggling(true);
@@ -276,6 +302,138 @@ function ScheduleCard({ schedule, onRefresh }: { schedule: Schedule; onRefresh: 
     } finally {
       setDeleting(false);
     }
+  }
+
+  async function handleSave() {
+    setSaving(true);
+    setEditError(null);
+    try {
+      const customHashtags = editForm.hashtags.trim().split(/\s+/).filter(Boolean);
+      const res = await fetch(`/api/schedules/${schedule.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: editForm.prompt.trim(),
+          frequency: editForm.frequency,
+          time: editForm.time,
+          previewMode: editForm.previewMode,
+          duration: Number(editForm.duration),
+          style: editForm.style || null,
+          tone: editForm.tone || null,
+          language: editForm.language,
+          customHashtags,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setEditError(data.error ?? "Erreur"); return; }
+      setEditing(false);
+      onRefresh();
+    } catch {
+      setEditError("Erreur réseau.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (editing) {
+    return (
+      <div className="rounded-2xl border border-accent/30 bg-surface p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-bold text-ink-primary">Modifier la planification</h3>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs text-ink-faint">Prompt</label>
+          <textarea
+            value={editForm.prompt}
+            onChange={(e) => setEdit("prompt", e.target.value)}
+            rows={3}
+            className="w-full rounded-xl border border-border bg-surface-2 px-3 py-2 text-xs text-ink-primary placeholder:text-ink-faint outline-none resize-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div>
+            <label className="mb-1 block text-xs text-ink-faint">Fréquence</label>
+            <select value={editForm.frequency} onChange={(e) => setEdit("frequency", e.target.value)} className={selectClass}>
+              {Object.entries(FREQUENCY_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-ink-faint">Heure</label>
+            <input type="time" value={editForm.time} onChange={(e) => setEdit("time", e.target.value)} className={selectClass} />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-ink-faint">Durée</label>
+            <select value={editForm.duration} onChange={(e) => setEdit("duration", e.target.value)} className={selectClass}>
+              <option value="4">4s</option>
+              <option value="6">6s</option>
+              <option value="8">8s</option>
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-ink-faint">Langue</label>
+            <select value={editForm.language} onChange={(e) => setEdit("language", e.target.value)} className={selectClass}>
+              {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="mb-1 block text-xs text-ink-faint">Style</label>
+            <select value={editForm.style} onChange={(e) => setEdit("style", e.target.value)} className={selectClass}>
+              {STYLES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-ink-faint">Ton</label>
+            <select value={editForm.tone} onChange={(e) => setEdit("tone", e.target.value)} className={selectClass}>
+              {TONES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs text-ink-faint">Hashtags</label>
+          <input type="text" value={editForm.hashtags} onChange={(e) => setEdit("hashtags", e.target.value)} placeholder="#MonHashtag #Viral" className={selectClass} />
+        </div>
+
+        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-border px-4 py-3">
+          <div>
+            <span className="text-xs font-semibold text-ink-primary">👁️ Prévisualiser avant de poster</span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={editForm.previewMode}
+            onClick={() => setEdit("previewMode", !editForm.previewMode)}
+            className={`relative ml-4 h-6 w-11 flex-shrink-0 rounded-full transition-colors duration-200 focus:outline-none ${editForm.previewMode ? "bg-accent" : "bg-border"}`}
+          >
+            <span className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${editForm.previewMode ? "translate-x-5" : "translate-x-0"}`} />
+          </button>
+        </label>
+
+        {editError && <p className="rounded-xl border border-red-500/25 bg-red-500/10 px-3 py-2 text-xs text-red-400">{editError}</p>}
+
+        <div className="flex gap-2">
+          <button
+            onClick={handleSave}
+            disabled={saving || !editForm.prompt.trim()}
+            className="flex-1 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            {saving ? "Sauvegarde…" : "💾 Sauvegarder"}
+          </button>
+          <button
+            onClick={() => { setEditing(false); setEditForm(scheduleToEditForm(schedule)); setEditError(null); }}
+            disabled={saving}
+            className="rounded-xl border border-border px-4 py-2.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink-primary disabled:opacity-50"
+          >
+            Annuler
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -302,6 +460,12 @@ function ScheduleCard({ schedule, onRefresh }: { schedule: Schedule; onRefresh: 
       </div>
 
       <div className="flex items-center gap-2 pt-1">
+        <button
+          onClick={() => { setEditForm(scheduleToEditForm(schedule)); setEditing(true); }}
+          className="rounded-xl border border-border px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink-primary"
+        >
+          ✏️ Modifier
+        </button>
         <button
           onClick={handleToggle}
           disabled={toggling}

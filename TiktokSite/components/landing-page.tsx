@@ -5,7 +5,6 @@ import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import GenerateForm from "./generate-form";
-import Header from "./header";
 import OnboardingModal from "./onboarding-modal";
 
 const processSteps = [
@@ -17,8 +16,6 @@ const processSteps = [
 
 type LandingPageProps = {
   tiktokConnected: boolean;
-  tiktokDisplayName?: string | null;
-  tiktokAvatarUrl?: string | null;
   isSignedIn: boolean;
   tiktokStatus?: string | null;
   creativeProfile?: { style: string | null; tone: string | null; language: string } | null;
@@ -26,8 +23,6 @@ type LandingPageProps = {
 
 export default function LandingPage({
   tiktokConnected,
-  tiktokDisplayName,
-  tiktokAvatarUrl,
   isSignedIn,
   tiktokStatus,
   creativeProfile,
@@ -35,23 +30,17 @@ export default function LandingPage({
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [bannerVisible, setBannerVisible] = useState(Boolean(tiktokStatus));
 
-  // Auto-show onboarding modal on first login ever
   useEffect(() => {
     if (!isSignedIn) return;
     const seen = localStorage.getItem("metatik_onboarding_seen");
     if (!seen) setShowOnboarding(true);
   }, [isSignedIn]);
 
-  // Auto-dismiss TikTok status banner after 5 s
   useEffect(() => {
     if (!tiktokStatus) return;
     const timer = setTimeout(() => setBannerVisible(false), 5000);
     return () => clearTimeout(timer);
   }, [tiktokStatus]);
-
-  function openOnboarding() {
-    setShowOnboarding(true);
-  }
 
   function closeOnboarding() {
     setShowOnboarding(false);
@@ -87,13 +76,6 @@ export default function LandingPage({
 
   return (
     <main className="min-h-screen bg-base text-ink-primary">
-      <Header
-        tiktokConnected={tiktokConnected}
-        tiktokDisplayName={tiktokDisplayName}
-        tiktokAvatarUrl={tiktokAvatarUrl}
-        onOpenOnboarding={openOnboarding}
-      />
-
       {/* TikTok status banner */}
       {bannerVisible && bannerConfig && (
         <div className="fixed left-1/2 top-20 z-40 w-full max-w-lg -translate-x-1/2 px-4">
@@ -226,7 +208,6 @@ export default function LandingPage({
         </div>
       </footer>
 
-      {/* Onboarding modal */}
       <OnboardingModal open={showOnboarding} onClose={closeOnboarding} />
     </main>
   );

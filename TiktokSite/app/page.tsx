@@ -13,8 +13,6 @@ export default async function Page({
   const { tiktok } = await searchParams;
 
   let tiktokConnected = false;
-  let tiktokDisplayName: string | null = null;
-  let tiktokAvatarUrl: string | null = null;
   let creativeProfile: { style: string | null; tone: string | null; language: string } | null = null;
 
   if (userId) {
@@ -31,8 +29,6 @@ export default async function Page({
     });
 
     tiktokConnected = Boolean(user?.tiktokAccount);
-    tiktokDisplayName = user?.tiktokAccount?.displayName ?? null;
-    tiktokAvatarUrl = user?.tiktokAccount?.avatarUrl ?? null;
 
     if (user) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -44,8 +40,6 @@ export default async function Page({
   return (
     <LandingPage
       tiktokConnected={tiktokConnected}
-      tiktokDisplayName={tiktokDisplayName}
-      tiktokAvatarUrl={tiktokAvatarUrl}
       isSignedIn={Boolean(userId)}
       tiktokStatus={tiktok ?? null}
       creativeProfile={creativeProfile}

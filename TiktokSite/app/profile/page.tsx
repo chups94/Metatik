@@ -1,9 +1,11 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ensureUserWithZernioProfile } from "@/lib/onboarding";
 import CreativeProfileForm from "./creative-profile-form";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = prisma as any;
 
 export default async function ProfilePage() {
   const { userId } = await auth();
@@ -13,31 +15,22 @@ export default async function ProfilePage() {
   const email = clerkUser?.primaryEmailAddress?.emailAddress;
   if (email) await ensureUserWithZernioProfile({ clerkUserId: userId, email });
 
-  const user = await prisma.user.findUnique({
-    where: { clerkUserId: userId },
-    include: { creativeProfile: true },
-  });
-
+  const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
   if (!user) redirect("/");
 
-  const profile = user.creativeProfile
+  const rawProfile = await db.creativeProfile.findUnique({ where: { userId: user.id } });
+  const profile = rawProfile
     ? {
-        description: user.creativeProfile.description,
-        style: user.creativeProfile.style,
-        tone: user.creativeProfile.tone,
-        language: user.creativeProfile.language,
+        description: rawProfile.description as string,
+        style: rawProfile.style as string | null,
+        tone: rawProfile.tone as string | null,
+        language: rawProfile.language as string,
       }
     : null;
 
   return (
     <main className="min-h-screen bg-base px-6 py-24">
       <div className="mx-auto max-w-2xl">
-        <div className="mb-6">
-          <Link href="/" className="text-xs text-ink-muted hover:text-ink-primary transition-colors">
-            ← Retour
-          </Link>
-        </div>
-
         <div className="rounded-2xl border border-border bg-surface p-8">
           <h1 className="font-display text-2xl font-bold text-ink-primary">Mon profil créatif IA</h1>
           <p className="mt-1 text-sm text-ink-muted">

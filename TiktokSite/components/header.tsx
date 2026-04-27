@@ -50,12 +50,12 @@ export default function Header({
   return (
     <header className="fixed left-0 right-0 top-0 z-50 flex items-center justify-between border-b border-border/40 bg-black/80 px-6 py-3 backdrop-blur-md">
       {/* Logo */}
-      <div className="flex items-center">
+      <Link href="/" className="flex items-center">
         <span className="font-display text-lg font-extrabold tracking-tight">
           <span className="text-white">Meta</span>
           <span className="text-accent">Tik</span>
         </span>
-      </div>
+      </Link>
 
       <div className="flex items-center gap-2">
         <SignedOut>

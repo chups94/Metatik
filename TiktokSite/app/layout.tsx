@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
+import HeaderServer from "@/components/header-server";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -23,7 +24,10 @@ export default function RootLayout({
       <body
         className={`${plusJakarta.variable} bg-base font-body text-ink-primary antialiased`}
       >
-        <ClerkProvider>{children}</ClerkProvider>
+        <ClerkProvider>
+          <HeaderServer />
+          {children}
+        </ClerkProvider>
       </body>
     </html>
   );
