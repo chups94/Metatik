@@ -21,12 +21,6 @@ export default function PublicHeader() {
         </span>
       </Link>
 
-      <div className="flex items-center gap-6">
-        <a href="/#pricing" className="text-sm font-semibold text-ink-muted transition-colors hover:text-ink-primary">
-          Tarifs
-        </a>
-      </div>
-
       <div className="flex items-center gap-2">
         <SignInButton mode="redirect">
           <button className="rounded-xl border border-white/20 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-white/10">
