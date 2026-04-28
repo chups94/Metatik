@@ -18,6 +18,9 @@ export default async function ProfilePage() {
   const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
   if (!user) redirect("/");
 
+  const sub = await db.subscription.findUnique({ where: { userId: user.id } });
+  if (!sub || sub.plan === "free") redirect("/dashboard/settings?upgrade=true");
+
   const rawProfile = await db.creativeProfile.findUnique({ where: { userId: user.id } });
   const profile = rawProfile
     ? {

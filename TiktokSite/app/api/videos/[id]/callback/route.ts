@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { PLAN_LIMITS, PlanType } from "@/lib/plans";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = prisma as any;
 
 const VALID_STATUSES = ["generating", "uploading", "ready_to_review", "published", "failed"];
 
@@ -40,6 +44,25 @@ export async function POST(
         : {}),
     },
   });
+
+  if (status === "published") {
+    const sub = await db.subscription.findUnique({ where: { userId: video.userId } });
+    if (sub) {
+      const plan = (sub.plan in PLAN_LIMITS ? sub.plan : "free") as PlanType;
+      const limits = PLAN_LIMITS[plan];
+      if (sub.videosUsedThisMonth < limits.videosPerMonth) {
+        await db.subscription.update({
+          where: { id: sub.id },
+          data: { videosUsedThisMonth: { increment: 1 } },
+        });
+      } else if (sub.bonusVideos > 0) {
+        await db.subscription.update({
+          where: { id: sub.id },
+          data: { bonusVideos: { decrement: 1 } },
+        });
+      }
+    }
+  }
 
   return NextResponse.json({ ok: true });
 }

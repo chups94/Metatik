@@ -116,19 +116,6 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  // Increment quota usage
-  if (sub.videosUsedThisMonth < limits.videosPerMonth) {
-    await db.subscription.update({
-      where: { id: sub.id },
-      data: { videosUsedThisMonth: { increment: 1 } },
-    });
-  } else {
-    await db.subscription.update({
-      where: { id: sub.id },
-      data: { bonusVideos: { decrement: 1 } },
-    });
-  }
-
   const appUrl =
     process.env.NEXT_PUBLIC_APP_URL ??
     `https://${request.headers.get("host")}`;

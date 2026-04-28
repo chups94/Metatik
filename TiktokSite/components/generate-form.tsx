@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Loader2, WandSparkles, ChevronDown, ChevronUp } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useSubscription } from "@/hooks/useSubscription";
 
 type SubmitState = "idle" | "loading" | "success" | "error" | "no_tiktok" | "not_signed_in";
 
@@ -21,6 +22,8 @@ type Props = {
 
 
 export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProfile }: Props) {
+  const { plan } = useSubscription();
+  const isFree = plan === "free";
   const [concept, setConcept] = useState("");
   const [status, setStatus] = useState<SubmitState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -68,7 +71,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
           tone: null,
           language: "fr",
           customHashtags,
-          previewMode,
+          previewMode: isFree ? false : previewMode,
         }),
       });
 
@@ -146,23 +149,39 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
       )}
 
       {/* Preview mode toggle */}
-      <label className="flex cursor-pointer items-center justify-between rounded-xl border border-border px-4 py-3">
+      <div className={`flex items-center justify-between rounded-xl border border-border px-4 py-3 ${isFree ? "opacity-40" : "cursor-pointer"}`}>
         <div>
-          <span className="text-xs font-semibold text-ink-primary">👁️ Prévisualiser avant de poster</span>
+          <span className="text-xs font-semibold text-ink-primary">
+            👁️ Prévisualiser avant de poster
+            {isFree && (
+              <span className="group/prev relative ml-1.5 inline-block align-middle">
+                🔒
+                <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1 w-52 -translate-x-1/2 opacity-0 invisible transition-all duration-150 group-hover/prev:opacity-100 group-hover/prev:visible">
+                  <span
+                    className="block rounded-lg border px-3 py-2 text-xs font-normal text-white shadow-xl"
+                    style={{ background: "#1a1a1a", borderColor: "rgba(255,0,80,0.3)" }}
+                  >
+                    Fonctionnalité réservée aux plans Pro et Business.
+                  </span>
+                </span>
+              </span>
+            )}
+          </span>
           <p className="mt-0.5 text-xs text-ink-faint">Vérifiez votre vidéo avant qu&apos;elle soit publiée sur TikTok</p>
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={previewMode}
-          onClick={() => setPreviewMode((v) => !v)}
-          className={`relative ml-4 h-6 w-11 flex-shrink-0 rounded-full transition-colors duration-200 focus:outline-none ${previewMode ? "bg-accent" : "bg-border"}`}
+          disabled={isFree}
+          onClick={() => !isFree && setPreviewMode((v) => !v)}
+          className={`relative ml-4 h-6 w-11 flex-shrink-0 rounded-full transition-colors duration-200 focus:outline-none ${previewMode && !isFree ? "bg-accent" : "bg-border"} ${isFree ? "cursor-not-allowed" : ""}`}
         >
           <span
-            className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${previewMode ? "translate-x-5" : "translate-x-0"}`}
+            className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${previewMode && !isFree ? "translate-x-5" : "translate-x-0"}`}
           />
         </button>
-      </label>
+      </div>
 
       <motion.button
         whileHover={{ scale: disabled ? 1 : 1.01 }}

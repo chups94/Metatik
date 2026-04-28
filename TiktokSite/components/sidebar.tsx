@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Home, Film, CalendarClock, User, ChevronUp, CreditCard, Settings } from "lucide-react";
+import { useSubscription } from "@/hooks/useSubscription";
 
 type SidebarProps = {
   tiktokConnected: boolean;
@@ -13,16 +14,17 @@ type SidebarProps = {
 };
 
 const navItems = [
-  { href: "/", label: "Accueil", icon: Home, exact: true },
-  { href: "/dashboard", label: "Mes vidéos", icon: Film, exact: true },
-  { href: "/dashboard/schedules", label: "Planifications", icon: CalendarClock, exact: false },
-  { href: "/profile", label: "Mon profil IA", icon: User, exact: false },
-  { href: "/dashboard/settings", label: "Paramètres", icon: Settings, exact: false },
-  { href: "/#pricing", label: "Tarifs", icon: CreditCard, exact: true },
+  { href: "/", label: "Accueil", icon: Home, exact: true, proOnly: false },
+  { href: "/dashboard", label: "Mes vidéos", icon: Film, exact: true, proOnly: false },
+  { href: "/dashboard/schedules", label: "Planifications", icon: CalendarClock, exact: false, proOnly: true },
+  { href: "/profile", label: "Mon profil IA", icon: User, exact: false, proOnly: true },
+  { href: "/dashboard/settings", label: "Paramètres", icon: Settings, exact: false, proOnly: false },
+  { href: "/#pricing", label: "Tarifs", icon: CreditCard, exact: true, proOnly: false },
 ];
 
 export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvatarUrl }: SidebarProps) {
   const pathname = usePathname();
+  const { plan, loading: planLoading } = useSubscription();
   const [unlinking, setUnlinking] = useState(false);
   const [unlinkError, setUnlinkError] = useState<string | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -79,11 +81,13 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
       {/* Navigation */}
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {navItems.map((item) => {
+          const locked = item.proOnly && !planLoading && plan === "free";
+          const href = locked ? "/dashboard/settings" : item.href;
           const active = isActive(item);
           return (
             <Link
               key={item.href}
-              href={item.href}
+              href={href}
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
                 active
                   ? "border-l-2 border-accent bg-accent/10 pl-[10px] text-accent"
@@ -91,7 +95,20 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
               }`}
             >
               <item.icon className="h-4 w-4 flex-shrink-0" />
-              {item.label}
+              <span className="flex-1">{item.label}</span>
+              {locked && (
+                <div className="group/lock relative ml-auto flex-shrink-0">
+                  <span className="text-xs opacity-50">🔒</span>
+                  <div className="pointer-events-none absolute bottom-full right-0 z-50 mb-1 w-52 opacity-0 invisible transition-all duration-150 group-hover/lock:opacity-100 group-hover/lock:visible">
+                    <div
+                      className="rounded-lg border px-3 py-2 text-xs text-white shadow-xl"
+                      style={{ background: "#1a1a1a", borderColor: "rgba(255,0,80,0.3)" }}
+                    >
+                      Fonctionnalité réservée aux plans Pro et Business. Mettez à niveau votre forfait.
+                    </div>
+                  </div>
+                </div>
+              )}
             </Link>
           );
         })}

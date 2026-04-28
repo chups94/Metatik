@@ -18,6 +18,13 @@ type VideoItem = {
 const ACTIVE_STATUSES = new Set(["pending", "generating", "publishing"]);
 
 function StatusBadge({ status }: { status: string }) {
+  if (status === "expired") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-400">
+        ❌ Échouée
+      </span>
+    );
+  }
   if (status === "pending" || status === "generating") {
     return (
       <span className="inline-flex animate-pulse items-center gap-1 rounded-full bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-400">
@@ -70,6 +77,11 @@ function VideoCard({
   video: VideoItem;
   onRefresh: () => void;
 }) {
+  const isExpired =
+    (video.status === "generating" || video.status === "pending") &&
+    Date.now() - new Date(video.createdAt).getTime() > 10 * 60 * 1000;
+  const effectiveStatus = isExpired ? "expired" : video.status;
+
   const [caption, setCaption] = useState(video.videoCaption ?? "");
   const [hashtags, setHashtags] = useState(video.videoHashtags ?? "");
   const [publishing, setPublishing] = useState(false);
@@ -120,7 +132,7 @@ function VideoCard({
     <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-ink-primary line-clamp-2">{video.prompt}</p>
-        <StatusBadge status={video.status} />
+        <StatusBadge status={effectiveStatus} />
       </div>
 
       <p className="text-xs text-ink-faint">
@@ -132,6 +144,10 @@ function VideoCard({
           minute: "2-digit",
         })}
       </p>
+
+      {isExpired && (
+        <p className="text-xs text-red-400">La génération a expiré.</p>
+      )}
 
       {video.status === "failed" && video.errorMessage && (
         <p className="rounded-xl border border-red-500/25 bg-red-500/10 px-3 py-2 text-xs text-red-400">

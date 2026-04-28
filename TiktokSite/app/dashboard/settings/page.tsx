@@ -29,6 +29,12 @@ export default function SettingsPage() {
   const [confirmAccount, setConfirmAccount] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showUpgradeBanner, setShowUpgradeBanner] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setShowUpgradeBanner(params.get("upgrade") === "true");
+  }, []);
 
   useEffect(() => {
     fetch("/api/settings")
@@ -119,6 +125,15 @@ export default function SettingsPage() {
     <main className="min-h-screen px-8 pb-16 pt-8">
       <div className="mx-auto max-w-2xl space-y-6">
         <h1 className="font-display text-3xl font-extrabold text-ink-primary">⚙️ Paramètres</h1>
+
+        {showUpgradeBanner && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <span>🔒 Cette fonctionnalité est réservée aux plans Pro et Business. Découvrez nos offres ci-dessous.</span>
+            <Link href="/#pricing" className="whitespace-nowrap font-semibold text-accent underline-offset-2 hover:underline">
+              Voir les tarifs →
+            </Link>
+          </div>
+        )}
 
         {error && (
           <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400">
