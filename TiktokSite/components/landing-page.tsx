@@ -419,7 +419,11 @@ export default function LandingPage({
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Mode preview avant publication</span>
+                  <span>Hashtags personnalisés</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-[#444]">✕</span>
+                  <span className="text-ink-faint">Mode preview avant publication</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-[#444]">✕</span>
@@ -428,10 +432,6 @@ export default function LandingPage({
                 <li className="flex items-center gap-2">
                   <span className="text-[#444]">✕</span>
                   <span className="text-ink-faint">Profil créatif IA</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-[#444]">✕</span>
-                  <span className="text-ink-faint">Hashtags personnalisés</span>
                 </li>
               </ul>
               <Link
@@ -482,10 +482,6 @@ export default function LandingPage({
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
                   <span>Profil créatif IA (mémoire)</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="font-bold text-brand-teal">✓</span>
-                  <span>Hashtags personnalisés</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
