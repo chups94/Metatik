@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   title: "MetaTik — Génère & Poste tes TikTok avec l'IA",
   description:
     "Décris ton idée, MetaTik crée la vidéo et la publie sur ton TikTok automatiquement.",
+  icons: {
+    icon: "/images/robot-icon.png",
+    apple: "/images/robot-icon.png",
+  },
 };
 
 export default function RootLayout({

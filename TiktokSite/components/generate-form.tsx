@@ -19,31 +19,6 @@ type Props = {
   creativeProfile?: CreativeProfileData;
 };
 
-const STYLES = [
-  { value: "", label: "Auto" },
-  { value: "humor", label: "Humour / Skit" },
-  { value: "cinematic", label: "Cinématique" },
-  { value: "showcase", label: "Showcase produit" },
-  { value: "motivation", label: "Motivation" },
-  { value: "asmr", label: "ASMR / Satisfying" },
-  { value: "educational", label: "Éducatif" },
-];
-
-const TONES = [
-  { value: "", label: "Auto" },
-  { value: "hype", label: "Hype" },
-  { value: "calm", label: "Calme" },
-  { value: "funny", label: "Drôle" },
-  { value: "dramatic", label: "Dramatique" },
-  { value: "mysterious", label: "Mystérieux" },
-];
-
-const LANGUAGES = [
-  { value: "fr", label: "Français" },
-  { value: "en", label: "English" },
-  { value: "es", label: "Español" },
-  { value: "ar", label: "العربية" },
-];
 
 export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProfile }: Props) {
   const [concept, setConcept] = useState("");
@@ -53,9 +28,6 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
 
   // Options — pre-filled from creative profile
   const [duration, setDuration] = useState("8");
-  const [style, setStyle] = useState(creativeProfile?.style ?? "");
-  const [tone, setTone] = useState(creativeProfile?.tone ?? "");
-  const [language, setLanguage] = useState(creativeProfile?.language ?? "fr");
   const [hashtags, setHashtags] = useState("");
   const [previewMode, setPreviewMode] = useState(false);
 
@@ -92,9 +64,9 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
         body: JSON.stringify({
           prompt: trimmed,
           duration: Number(duration),
-          style: style || null,
-          tone: tone || null,
-          language,
+          style: null,
+          tone: null,
+          language: "fr",
           customHashtags,
           previewMode,
         }),
@@ -151,42 +123,13 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
 
       {showOptions && (
         <div className="rounded-xl border border-border bg-surface-2 p-4 space-y-3">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div>
-              <label className="mb-1 block text-xs text-ink-faint">Durée</label>
-              <select value={duration} onChange={(e) => setDuration(e.target.value)} className={selectClass}>
-                <option value="4">4s</option>
-                <option value="6">6s</option>
-                <option value="8">8s</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs text-ink-faint">Style</label>
-              <select value={style} onChange={(e) => setStyle(e.target.value)} className={selectClass}>
-                {STYLES.map((s) => (
-                  <option key={s.value} value={s.value}>{s.label}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs text-ink-faint">Ton</label>
-              <select value={tone} onChange={(e) => setTone(e.target.value)} className={selectClass}>
-                {TONES.map((t) => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs text-ink-faint">Langue</label>
-              <select value={language} onChange={(e) => setLanguage(e.target.value)} className={selectClass}>
-                {LANGUAGES.map((l) => (
-                  <option key={l.value} value={l.value}>{l.label}</option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="mb-1 block text-xs text-ink-faint">Durée</label>
+            <select value={duration} onChange={(e) => setDuration(e.target.value)} className={selectClass}>
+              <option value="4">4s</option>
+              <option value="6">6s</option>
+              <option value="8">8s</option>
+            </select>
           </div>
 
           <div>

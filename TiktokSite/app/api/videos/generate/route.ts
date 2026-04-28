@@ -2,9 +2,18 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getValidAccessToken } from "@/lib/tiktok";
+import { PLAN_LIMITS, PlanType, nextMonthStart } from "@/lib/plans";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = prisma as any;
+
+type SubData = {
+  id: string;
+  plan: string;
+  videosUsedThisMonth: number;
+  quotaResetAt: Date;
+  bonusVideos: number;
+};
 
 export async function POST(request: NextRequest) {
   const { userId } = await auth();
@@ -38,6 +47,46 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // ── Quota check ──────────────────────────────────────────
+  const now = new Date();
+
+  const rawSub = (await db.subscription.findUnique({ where: { userId: user.id } })) as SubData | null;
+  const createdSub: SubData = rawSub ?? ((await db.subscription.create({
+    data: {
+      userId: user.id,
+      plan: "free",
+      videosUsedThisMonth: 0,
+      quotaResetAt: nextMonthStart(),
+      bonusVideos: 0,
+    },
+  })) as SubData);
+
+  const sub: SubData = now >= new Date(createdSub.quotaResetAt)
+    ? ((await db.subscription.update({
+        where: { id: createdSub.id },
+        data: { videosUsedThisMonth: 0, quotaResetAt: nextMonthStart() },
+      })) as SubData)
+    : createdSub;
+
+  const plan = (sub.plan in PLAN_LIMITS ? sub.plan : "free") as PlanType;
+  const limits = PLAN_LIMITS[plan];
+
+  if (duration > limits.maxDuration) {
+    return NextResponse.json(
+      { error: `Ton plan ${plan} limite la durée à ${limits.maxDuration}s.`, code: "DURATION_EXCEEDED" },
+      { status: 403 },
+    );
+  }
+
+  const available = limits.videosPerMonth - sub.videosUsedThisMonth + sub.bonusVideos;
+  if (available <= 0) {
+    return NextResponse.json(
+      { error: "Quota dépassé. Upgrade ton plan ou achète un pack.", code: "QUOTA_EXCEEDED" },
+      { status: 403 },
+    );
+  }
+  // ─────────────────────────────────────────────────────────
+
   const profile = await db.creativeProfile.findUnique({ where: { userId: user.id } }) as {
     description: string | null;
     style: string | null;
@@ -66,6 +115,19 @@ export async function POST(request: NextRequest) {
       previewMode,
     },
   });
+
+  // Increment quota usage
+  if (sub.videosUsedThisMonth < limits.videosPerMonth) {
+    await db.subscription.update({
+      where: { id: sub.id },
+      data: { videosUsedThisMonth: { increment: 1 } },
+    });
+  } else {
+    await db.subscription.update({
+      where: { id: sub.id },
+      data: { bonusVideos: { decrement: 1 } },
+    });
+  }
 
   const appUrl =
     process.env.NEXT_PUBLIC_APP_URL ??

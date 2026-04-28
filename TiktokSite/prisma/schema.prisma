@@ -18,6 +18,19 @@ model User {
   videos          Video[]
   creativeProfile CreativeProfile?
   schedules       Schedule[]
+  subscription    Subscription?
+}
+
+model Subscription {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan                String   @default("free")
+  videosUsedThisMonth Int      @default(0)
+  quotaResetAt        DateTime
+  bonusVideos         Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 }
 
 model TikTokAccount {

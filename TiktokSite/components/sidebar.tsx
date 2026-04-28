@@ -4,8 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Home, Film, CalendarClock, User, ChevronUp, CreditCard } from "lucide-react";
-import { UserButton } from "@clerk/nextjs";
+import { Home, Film, CalendarClock, User, ChevronUp, CreditCard, Settings } from "lucide-react";
 
 type SidebarProps = {
   tiktokConnected: boolean;
@@ -18,6 +17,7 @@ const navItems = [
   { href: "/dashboard", label: "Mes vidéos", icon: Film, exact: true },
   { href: "/dashboard/schedules", label: "Planifications", icon: CalendarClock, exact: false },
   { href: "/profile", label: "Mon profil IA", icon: User, exact: false },
+  { href: "/dashboard/settings", label: "Paramètres", icon: Settings, exact: false },
   { href: "/#pricing", label: "Tarifs", icon: CreditCard, exact: true },
 ];
 
@@ -116,9 +116,9 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
           <p className="mt-0.5 text-center text-xs text-ink-muted">
             Plus de vidéos, plus de vues.
           </p>
-          <button className="btn-glow mt-3 w-full rounded-xl bg-accent px-3 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90">
+          <Link href="/#pricing" className="btn-glow mt-3 block w-full rounded-xl bg-accent px-3 py-2 text-center text-xs font-bold text-white transition-opacity hover:opacity-90">
             Découvrir →
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -176,9 +176,6 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
           </div>
         )}
 
-        <div className="flex items-center px-1">
-          <UserButton />
-        </div>
       </div>
     </aside>
   );

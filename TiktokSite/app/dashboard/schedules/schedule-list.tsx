@@ -27,32 +27,6 @@ const FREQUENCY_LABELS: Record<string, string> = {
   weekly: "Toutes les semaines",
 };
 
-const STYLES = [
-  { value: "", label: "Auto" },
-  { value: "humor", label: "Humour / Skit" },
-  { value: "cinematic", label: "Cinématique" },
-  { value: "showcase", label: "Showcase produit" },
-  { value: "motivation", label: "Motivation" },
-  { value: "asmr", label: "ASMR / Satisfying" },
-  { value: "educational", label: "Éducatif" },
-];
-
-const TONES = [
-  { value: "", label: "Auto" },
-  { value: "hype", label: "Hype" },
-  { value: "calm", label: "Calme" },
-  { value: "funny", label: "Drôle" },
-  { value: "dramatic", label: "Dramatique" },
-  { value: "mysterious", label: "Mystérieux" },
-];
-
-const LANGUAGES = [
-  { value: "fr", label: "Français" },
-  { value: "en", label: "English" },
-  { value: "es", label: "Español" },
-  { value: "ar", label: "العربية" },
-];
-
 function formatRelative(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
@@ -86,9 +60,6 @@ type CreateFormData = {
   frequency: string;
   time: string;
   duration: string;
-  style: string;
-  tone: string;
-  language: string;
   hashtags: string;
   previewMode: boolean;
 };
@@ -98,9 +69,6 @@ const defaultForm: CreateFormData = {
   frequency: "daily",
   time: "19:00",
   duration: "8",
-  style: "",
-  tone: "",
-  language: "fr",
   hashtags: "",
   previewMode: false,
 };
@@ -130,9 +98,9 @@ function CreateForm({ onCreated }: { onCreated: () => void }) {
           time: form.time,
           previewMode: form.previewMode,
           duration: Number(form.duration),
-          style: form.style || null,
-          tone: form.tone || null,
-          language: form.language,
+          style: null,
+          tone: null,
+          language: "fr",
           customHashtags,
         }),
       });
@@ -163,7 +131,7 @@ function CreateForm({ onCreated }: { onCreated: () => void }) {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         <div>
           <label className="mb-1 block text-xs text-ink-faint">Fréquence</label>
           <select value={form.frequency} onChange={(e) => set("frequency", e.target.value)} className={selectClass}>
@@ -188,27 +156,6 @@ function CreateForm({ onCreated }: { onCreated: () => void }) {
             <option value="4">4s</option>
             <option value="6">6s</option>
             <option value="8">8s</option>
-          </select>
-        </div>
-        <div>
-          <label className="mb-1 block text-xs text-ink-faint">Langue</label>
-          <select value={form.language} onChange={(e) => set("language", e.target.value)} className={selectClass}>
-            {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-          </select>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="mb-1 block text-xs text-ink-faint">Style</label>
-          <select value={form.style} onChange={(e) => set("style", e.target.value)} className={selectClass}>
-            {STYLES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className="mb-1 block text-xs text-ink-faint">Ton</label>
-          <select value={form.tone} onChange={(e) => set("tone", e.target.value)} className={selectClass}>
-            {TONES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </select>
         </div>
       </div>
@@ -263,9 +210,6 @@ function scheduleToEditForm(s: Schedule): CreateFormData {
     frequency: s.frequency,
     time: s.time,
     duration: String(s.duration),
-    style: s.style ?? "",
-    tone: s.tone ?? "",
-    language: s.language,
     hashtags,
     previewMode: s.previewMode,
   };
@@ -318,9 +262,9 @@ function ScheduleCard({ schedule, onRefresh }: { schedule: Schedule; onRefresh: 
           time: editForm.time,
           previewMode: editForm.previewMode,
           duration: Number(editForm.duration),
-          style: editForm.style || null,
-          tone: editForm.tone || null,
-          language: editForm.language,
+          style: null,
+          tone: null,
+          language: "fr",
           customHashtags,
         }),
       });
@@ -352,7 +296,7 @@ function ScheduleCard({ schedule, onRefresh }: { schedule: Schedule; onRefresh: 
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-3 gap-3">
           <div>
             <label className="mb-1 block text-xs text-ink-faint">Fréquence</label>
             <select value={editForm.frequency} onChange={(e) => setEdit("frequency", e.target.value)} className={selectClass}>
@@ -369,27 +313,6 @@ function ScheduleCard({ schedule, onRefresh }: { schedule: Schedule; onRefresh: 
               <option value="4">4s</option>
               <option value="6">6s</option>
               <option value="8">8s</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs text-ink-faint">Langue</label>
-            <select value={editForm.language} onChange={(e) => setEdit("language", e.target.value)} className={selectClass}>
-              {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-1 block text-xs text-ink-faint">Style</label>
-            <select value={editForm.style} onChange={(e) => setEdit("style", e.target.value)} className={selectClass}>
-              {STYLES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs text-ink-faint">Ton</label>
-            <select value={editForm.tone} onChange={(e) => setEdit("tone", e.target.value)} className={selectClass}>
-              {TONES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
           </div>
         </div>
