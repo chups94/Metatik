@@ -9,21 +9,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        base: "#000000",
-        surface: "#121212",
-        "surface-2": "#1E1E1E",
-        border: "#2A2A2A",
+        base: "#0a0a0a",
+        surface: "#141414",
+        "surface-2": "#1a1a1a",
+        border: "#1e1e1e",
         accent: "#FF0050",
-        "accent-light": "#FF4D7E",
         brand: {
-          teal: "#00F2EA",
-          pink: "#ff6b9d",
-          yellow: "#ffd166",
+          teal: "#00D2A0",
+          pink: "#FF003C",
         },
         ink: {
           primary: "#FFFFFF",
-          muted: "#8A8A8A",
-          faint: "#444444",
+          muted: "#A0A0A0",
+          faint: "#666666",
         },
       },
       fontFamily: {

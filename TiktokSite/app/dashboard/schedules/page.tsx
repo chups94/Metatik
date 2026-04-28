@@ -7,10 +7,12 @@ export default async function SchedulesPage() {
   if (!userId) redirect("/sign-in");
 
   return (
-    <main className="min-h-screen bg-base px-6 py-24">
+    <main className="min-h-screen bg-base px-8 pb-16 pt-8">
       <div className="mx-auto max-w-3xl">
         <div className="mb-6">
-          <h1 className="font-display text-2xl font-bold text-ink-primary">Mes planifications</h1>
+          <h1 className="font-display text-3xl font-extrabold text-ink-primary">
+            Mes planifications
+          </h1>
         </div>
 
         <ScheduleList />

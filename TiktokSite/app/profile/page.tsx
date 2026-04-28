@@ -29,10 +29,10 @@ export default async function ProfilePage() {
     : null;
 
   return (
-    <main className="min-h-screen bg-base px-6 py-24">
+    <main className="min-h-screen bg-base px-8 pb-16 pt-8">
       <div className="mx-auto max-w-2xl">
         <div className="rounded-2xl border border-border bg-surface p-8">
-          <h1 className="font-display text-2xl font-bold text-ink-primary">Mon profil créatif IA</h1>
+          <h1 className="font-display text-3xl font-extrabold text-ink-primary">Mon profil créatif IA</h1>
           <p className="mt-1 text-sm text-ink-muted">
             Ces infos guident l&apos;IA pour personnaliser tes vidéos. Pré-remplissent le formulaire de génération.
           </p>
