@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Home, Film, CalendarClock, User, ChevronUp, CreditCard, Settings } from "lucide-react";
+import { Home, Film, CalendarClock, User, ChevronUp, CreditCard, Settings, HelpCircle } from "lucide-react";
 import { useSubscription } from "@/hooks/useSubscription";
 
 type SidebarProps = {
@@ -20,6 +20,7 @@ const navItems = [
   { href: "/profile", label: "Mes profils IA", icon: User, exact: false, proOnly: true },
   { href: "/dashboard/settings", label: "Paramètres", icon: Settings, exact: false, proOnly: false },
   { href: "/#pricing", label: "Tarifs", icon: CreditCard, exact: true, proOnly: false },
+  { href: "/dashboard/help", label: "Besoin d'aide ?", icon: HelpCircle, exact: false, proOnly: false },
 ];
 
 export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvatarUrl }: SidebarProps) {
@@ -114,30 +115,32 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
         })}
       </nav>
 
-      {/* Separator */}
-      <div className="mx-3 border-t border-[#1e1e1e]" />
-
-      {/* PRO block */}
-      <div className="p-3">
-        <div className="rounded-2xl border border-accent/20 bg-gradient-to-br from-accent/10 to-accent/5 p-4">
-          <Image
-            src="/images/robot-rocket.png"
-            alt="Pro"
-            width={56}
-            height={56}
-            className="mx-auto mb-2 animate-float"
-          />
-          <p className="text-center text-sm font-bold text-ink-primary">
-            Passe en <span className="text-accent">PRO</span>
-          </p>
-          <p className="mt-0.5 text-center text-xs text-ink-muted">
-            Plus de vidéos, plus de vues.
-          </p>
-          <Link href="/#pricing" className="btn-glow mt-3 block w-full rounded-xl bg-accent px-3 py-2 text-center text-xs font-bold text-white transition-opacity hover:opacity-90">
-            Découvrir →
-          </Link>
-        </div>
-      </div>
+      {/* PRO block — free plan only */}
+      {!planLoading && plan === "free" && (
+        <>
+          <div className="mx-3 border-t border-[#1e1e1e]" />
+          <div className="p-3">
+            <div className="rounded-2xl border border-accent/20 bg-gradient-to-br from-accent/10 to-accent/5 p-4">
+              <Image
+                src="/images/robot-rocket.png"
+                alt="Pro"
+                width={56}
+                height={56}
+                className="mx-auto mb-2 animate-float"
+              />
+              <p className="text-center text-sm font-bold text-ink-primary">
+                Passe en <span className="text-accent">PRO</span>
+              </p>
+              <p className="mt-0.5 text-center text-xs text-ink-muted">
+                Plus de vidéos, plus de vues.
+              </p>
+              <Link href="/#pricing" className="btn-glow mt-3 block w-full rounded-xl bg-accent px-3 py-2 text-center text-xs font-bold text-white transition-opacity hover:opacity-90">
+                Découvrir →
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* TikTok + UserButton */}
       <div className="space-y-2 border-t border-[#1e1e1e] p-3">

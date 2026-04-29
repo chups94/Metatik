@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import GenerateForm from "./generate-form";
 import OnboardingModal from "./onboarding-modal";
+import { useSubscription } from "@/hooks/useSubscription";
 
 const howItWorksSteps = [
   { num: 1, label: "Décris ton idée", desc: "Un chat qui danse, un burger géant..." },
@@ -59,6 +60,9 @@ export default function LandingPage({
   const [bannerVisible, setBannerVisible] = useState(Boolean(tiktokStatus));
   const [recentVideos, setRecentVideos] = useState<VideoPreview[]>([]);
   const [billingAnnual, setBillingAnnual] = useState(false);
+  const { plan: userPlan } = useSubscription();
+
+  const DISABLED_BTN = "mt-8 w-full rounded-xl border border-white/10 bg-white/5 py-3 text-sm font-semibold text-white/30 cursor-default";
 
   function goCheckout(path: string) {
     if (!isSignedIn) {
@@ -441,12 +445,20 @@ export default function LandingPage({
                   <span className="text-ink-faint">Profil créatif IA</span>
                 </li>
               </ul>
-              <Link
-                href="/sign-up"
-                className="mt-8 block w-full rounded-xl border border-white/20 py-3 text-center text-sm font-semibold text-white transition-all hover:bg-white/5"
-              >
-                Commencer gratuitement
-              </Link>
+              {isSignedIn ? (
+                userPlan === "free" ? (
+                  <button disabled className={DISABLED_BTN}>Forfait actuel</button>
+                ) : (
+                  <button disabled className={DISABLED_BTN}>Forfait inférieur</button>
+                )
+              ) : (
+                <Link
+                  href="/sign-up"
+                  className="mt-8 block w-full rounded-xl border border-white/20 py-3 text-center text-sm font-semibold text-white transition-all hover:bg-white/5"
+                >
+                  Commencer gratuitement
+                </Link>
+              )}
             </div>
 
             {/* Pro — featured */}
@@ -495,12 +507,18 @@ export default function LandingPage({
                   <span>Support email</span>
                 </li>
               </ul>
-              <button
-                onClick={() => goCheckout(`/checkout?plan=pro&billing=${billingAnnual ? "annual" : "monthly"}`)}
-                className="btn-glow mt-8 w-full rounded-xl bg-accent py-3 text-sm font-bold text-white transition-all hover:scale-[1.02] hover:opacity-90"
-              >
-                Choisir Pro
-              </button>
+              {isSignedIn && userPlan === "pro" ? (
+                <button disabled className={DISABLED_BTN}>Forfait actuel</button>
+              ) : isSignedIn && userPlan === "business" ? (
+                <button disabled className={DISABLED_BTN}>Forfait inférieur</button>
+              ) : (
+                <button
+                  onClick={() => goCheckout(`/checkout?plan=pro&billing=${billingAnnual ? "annual" : "monthly"}`)}
+                  className="btn-glow mt-8 w-full rounded-xl bg-accent py-3 text-sm font-bold text-white transition-all hover:scale-[1.02] hover:opacity-90"
+                >
+                  Choisir Pro
+                </button>
+              )}
             </div>
 
             {/* Business */}
@@ -546,12 +564,23 @@ export default function LandingPage({
                   <span>Support prioritaire</span>
                 </li>
               </ul>
-              <button
-                onClick={() => goCheckout(`/checkout?plan=business&billing=${billingAnnual ? "annual" : "monthly"}`)}
-                className="mt-8 w-full rounded-xl border border-white/20 py-3 text-sm font-semibold text-white transition-all hover:bg-white/5"
-              >
-                Choisir Business
-              </button>
+              {isSignedIn && userPlan === "business" ? (
+                <button disabled className={DISABLED_BTN}>Forfait actuel</button>
+              ) : isSignedIn && userPlan === "pro" ? (
+                <button
+                  onClick={() => goCheckout(`/checkout?plan=business&billing=${billingAnnual ? "annual" : "monthly"}`)}
+                  className="mt-8 w-full rounded-xl border border-white/20 py-3 text-sm font-semibold text-white transition-all hover:bg-white/5"
+                >
+                  Passer à Business
+                </button>
+              ) : (
+                <button
+                  onClick={() => goCheckout(`/checkout?plan=business&billing=${billingAnnual ? "annual" : "monthly"}`)}
+                  className="mt-8 w-full rounded-xl border border-white/20 py-3 text-sm font-semibold text-white transition-all hover:bg-white/5"
+                >
+                  Choisir Business
+                </button>
+              )}
             </div>
           </div>
 

@@ -17,6 +17,24 @@ type VideoItem = {
 
 const ACTIVE_STATUSES = new Set(["pending", "generating", "publishing"]);
 
+function getPromptPreview(prompt: string, maxChars = 100): string {
+  const clean = prompt.replace(/\s+/g, " ").trim();
+  if (!clean) return "Aucun prompt renseigné";
+  if (clean.length <= maxChars) return clean;
+  const cut = clean.slice(0, maxChars);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 50 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
+
+function formatVideoTitle(createdAt: string): string {
+  return new Date(createdAt).toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).replace(":", "h");
+}
+
 function StatusBadge({ status }: { status: string }) {
   if (status === "expired") {
     return (
@@ -131,19 +149,18 @@ function VideoCard({
   return (
     <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-ink-primary line-clamp-2">{video.prompt}</p>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-ink-primary">
+            Vidéo TikTok · {formatVideoTitle(video.createdAt)}
+          </p>
+          {video.prompt && (
+            <p className="mt-0.5 truncate text-xs text-ink-faint" title={video.prompt}>
+              {getPromptPreview(video.prompt)}
+            </p>
+          )}
+        </div>
         <StatusBadge status={effectiveStatus} />
       </div>
-
-      <p className="text-xs text-ink-faint">
-        {new Date(video.createdAt).toLocaleDateString("fr-FR", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        })}
-      </p>
 
       {isExpired && (
         <p className="text-xs text-red-400">La génération a expiré.</p>
