@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ executed: [], count: 0 });
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://metatik.vercel.app";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://metatik.fr";
   const webhookUrl = process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL;
 
   const results: { scheduleId: string; videoId: string; skipped?: string }[] = [];

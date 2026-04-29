@@ -112,7 +112,7 @@ export default function CheckoutForm({ mode, priceId, billingCycle, plan, email 
   const appUrl =
     typeof window !== "undefined"
       ? window.location.origin
-      : process.env.NEXT_PUBLIC_APP_URL ?? "https://metatik.vercel.app";
+      : process.env.NEXT_PUBLIC_APP_URL ?? "https://metatik.fr";
   const returnUrl = `${appUrl}/dashboard?payment=success`;
 
   useEffect(() => {

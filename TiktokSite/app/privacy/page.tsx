@@ -406,7 +406,7 @@ export default function PrivacyPage() {
               "Nom / raison sociale définitive",
               "Adresse légale",
               "Numéro SIRET si applicable",
-              "Domaine final (metatik.fr / metatik.eu / …)",
+              "Domaine : metatik.fr (confirmé)",
               "Email définitif de support",
               "Politique cookies si cookies non essentiels ajoutés",
             ].map((item) => (

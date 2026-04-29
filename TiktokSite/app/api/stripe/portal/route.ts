@@ -20,7 +20,7 @@ export async function POST() {
     return NextResponse.json({ error: "Aucun abonnement Stripe trouvé." }, { status: 400 });
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://metatik.vercel.app";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://metatik.fr";
 
   const session = await getStripe().billingPortal.sessions.create({
     customer: sub.stripeCustomerId,

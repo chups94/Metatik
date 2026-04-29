@@ -11,9 +11,15 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://metatik.fr"),
   title: "MetaTik — Génère & Poste tes TikTok avec l'IA",
   description:
     "Décris ton idée, MetaTik crée la vidéo et la publie sur ton TikTok automatiquement.",
+  openGraph: {
+    siteName: "MetaTik",
+    url: process.env.NEXT_PUBLIC_APP_URL ?? "https://metatik.fr",
+    type: "website",
+  },
   icons: {
     icon: "/images/robot-icon.png",
     apple: "/images/robot-icon.png",

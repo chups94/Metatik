@@ -327,7 +327,7 @@ export default function TermsPage() {
               ["Statut juridique", "[à compléter]"],
               ["Adresse", "[à compléter]"],
               ["Email", "support@metatik.fr"],
-              ["Domaine", "[metatik.fr / metatik.eu / à compléter]"],
+              ["Domaine", "metatik.fr"],
               ["Hébergeur", "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA"],
             ].map(([label, value]) => (
               <div key={label} className="flex flex-col gap-0.5">
