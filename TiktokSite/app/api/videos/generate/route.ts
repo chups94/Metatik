@@ -34,6 +34,7 @@ export async function POST(request: NextRequest) {
   const language: string = body.language || "fr";
   const customHashtags: string[] = Array.isArray(body.customHashtags) ? body.customHashtags : [];
   const previewMode: boolean = Boolean(body.previewMode);
+  const creativeProfileId: string | null = body.creativeProfileId || null;
 
   const user = await prisma.user.findUnique({
     where: { clerkUserId: userId },
@@ -87,12 +88,15 @@ export async function POST(request: NextRequest) {
   }
   // ─────────────────────────────────────────────────────────
 
-  const profile = await db.creativeProfile.findUnique({ where: { userId: user.id } }) as {
-    description: string | null;
-    style: string | null;
-    tone: string | null;
-    language: string;
-  } | null;
+  // Resolve creative profile: by explicit ID (ownership check) or skip
+  type ProfileShape = { description: string | null; style: string | null; tone: string | null; language: string };
+  let profile: ProfileShape | null = null;
+  if (creativeProfileId) {
+    const found = await db.creativeProfile.findUnique({ where: { id: creativeProfileId } });
+    if (found && found.userId === user.id) {
+      profile = found as ProfileShape;
+    }
+  }
 
   const tokenResult = await getValidAccessToken(userId);
   if (!tokenResult) {
@@ -106,6 +110,7 @@ export async function POST(request: NextRequest) {
     data: {
       userId: user.id,
       tiktokAccountId: user.tiktokAccount.id,
+      creativeProfileId: (creativeProfileId && profile) ? creativeProfileId : null,
       prompt,
       status: "pending",
       duration,

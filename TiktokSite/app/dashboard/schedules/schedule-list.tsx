@@ -1,6 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSubscription } from "@/hooks/useSubscription";
+
+type ProfileOption = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+};
+
+function getInitials(name: string): string {
+  return (
+    name.split(" ").slice(0, 2).map((w) => w[0] ?? "").join("").toUpperCase() || "P"
+  );
+}
 
 type Schedule = {
   id: string;
@@ -62,6 +75,7 @@ type CreateFormData = {
   duration: string;
   hashtags: string;
   previewMode: boolean;
+  creativeProfileId: string;
 };
 
 const defaultForm: CreateFormData = {
@@ -71,9 +85,35 @@ const defaultForm: CreateFormData = {
   duration: "8",
   hashtags: "",
   previewMode: false,
+  creativeProfileId: "",
 };
 
-function CreateForm({ onCreated }: { onCreated: () => void }) {
+function ProfileSelect({
+  profiles,
+  value,
+  onChange,
+}: {
+  profiles: ProfileOption[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  if (profiles.length === 0) return null;
+  return (
+    <div>
+      <label className="mb-1 block text-xs text-ink-faint">Profil IA (optionnel)</label>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+        <option value="">— Aucun profil —</option>
+        {profiles.map((p) => (
+          <option key={p.id} value={p.id}>
+            {getInitials(p.name)} {p.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+function CreateForm({ onCreated, profiles }: { onCreated: () => void; profiles: ProfileOption[] }) {
   const [form, setForm] = useState<CreateFormData>(defaultForm);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -102,6 +142,7 @@ function CreateForm({ onCreated }: { onCreated: () => void }) {
           tone: null,
           language: "fr",
           customHashtags,
+          creativeProfileId: form.creativeProfileId || null,
         }),
       });
       const data = await res.json();
@@ -171,6 +212,8 @@ function CreateForm({ onCreated }: { onCreated: () => void }) {
         />
       </div>
 
+      <ProfileSelect profiles={profiles} value={form.creativeProfileId} onChange={(id) => set("creativeProfileId", id)} />
+
       <label className="flex cursor-pointer items-center justify-between rounded-xl border border-border px-4 py-3">
         <div>
           <span className="text-xs font-semibold text-ink-primary">👁️ Prévisualiser avant de poster</span>
@@ -212,10 +255,11 @@ function scheduleToEditForm(s: Schedule): CreateFormData {
     duration: String(s.duration),
     hashtags,
     previewMode: s.previewMode,
+    creativeProfileId: (s as Schedule & { creativeProfileId?: string | null }).creativeProfileId ?? "",
   };
 }
 
-function ScheduleCard({ schedule, onRefresh }: { schedule: Schedule; onRefresh: () => void }) {
+function ScheduleCard({ schedule, onRefresh, profiles }: { schedule: Schedule; onRefresh: () => void; profiles: ProfileOption[] }) {
   const [toggling, setToggling] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -266,6 +310,7 @@ function ScheduleCard({ schedule, onRefresh }: { schedule: Schedule; onRefresh: 
           tone: null,
           language: "fr",
           customHashtags,
+          creativeProfileId: editForm.creativeProfileId || null,
         }),
       });
       const data = await res.json();
@@ -321,6 +366,8 @@ function ScheduleCard({ schedule, onRefresh }: { schedule: Schedule; onRefresh: 
           <label className="mb-1 block text-xs text-ink-faint">Hashtags</label>
           <input type="text" value={editForm.hashtags} onChange={(e) => setEdit("hashtags", e.target.value)} placeholder="#MonHashtag #Viral" className={selectClass} />
         </div>
+
+        <ProfileSelect profiles={profiles} value={editForm.creativeProfileId} onChange={(id) => setEdit("creativeProfileId", id)} />
 
         <label className="flex cursor-pointer items-center justify-between rounded-xl border border-border px-4 py-3">
           <div>
@@ -409,7 +456,10 @@ function ScheduleCard({ schedule, onRefresh }: { schedule: Schedule; onRefresh: 
 }
 
 export default function ScheduleList() {
+  const { plan } = useSubscription();
+  const isFree = plan === "free";
   const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const [profiles, setProfiles] = useState<ProfileOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -426,6 +476,14 @@ export default function ScheduleList() {
   }, []);
 
   useEffect(() => { fetchSchedules(); }, [fetchSchedules]);
+
+  useEffect(() => {
+    if (isFree) return;
+    fetch("/api/profiles")
+      .then((r) => r.json())
+      .then((d) => setProfiles(d.profiles ?? []))
+      .catch(() => {});
+  }, [isFree]);
 
   useEffect(() => {
     if (intervalRef.current) clearInterval(intervalRef.current);
@@ -450,6 +508,7 @@ export default function ScheduleList() {
 
       {showForm && (
         <CreateForm
+          profiles={profiles}
           onCreated={() => {
             setShowForm(false);
             fetchSchedules();
@@ -465,7 +524,7 @@ export default function ScheduleList() {
       )}
 
       {schedules.map((s) => (
-        <ScheduleCard key={s.id} schedule={s} onRefresh={fetchSchedules} />
+        <ScheduleCard key={s.id} schedule={s} onRefresh={fetchSchedules} profiles={profiles} />
       ))}
     </div>
   );

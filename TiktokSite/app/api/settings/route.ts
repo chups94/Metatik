@@ -25,12 +25,25 @@ export async function GET() {
       email: user.email,
       createdAt: user.createdAt,
     },
-    subscription: subscription ?? {
-      plan: "free",
-      videosUsedThisMonth: 0,
-      bonusVideos: 0,
-      quotaResetAt: null,
-    },
+    subscription: subscription
+      ? {
+          plan: subscription.plan,
+          videosUsedThisMonth: subscription.videosUsedThisMonth,
+          bonusVideos: subscription.bonusVideos,
+          quotaResetAt: subscription.quotaResetAt,
+          stripeSubscriptionId: subscription.stripeSubscriptionId ?? null,
+          stripeCurrentPeriodEnd: subscription.stripeCurrentPeriodEnd ?? null,
+          cancelAtPeriodEnd: subscription.cancelAtPeriodEnd ?? false,
+        }
+      : {
+          plan: "free",
+          videosUsedThisMonth: 0,
+          bonusVideos: 0,
+          quotaResetAt: null,
+          stripeSubscriptionId: null,
+          stripeCurrentPeriodEnd: null,
+          cancelAtPeriodEnd: false,
+        },
     tiktokAccount: user.tiktokAccount
       ? {
           displayName: user.tiktokAccount.displayName,

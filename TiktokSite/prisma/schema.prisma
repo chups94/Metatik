@@ -8,29 +8,34 @@ datasource db {
 }
 
 model User {
-  id              String           @id @default(cuid())
-  clerkUserId     String           @unique
-  email           String
-  zernioProfileId String?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-  tiktokAccount   TikTokAccount?
-  videos          Video[]
-  creativeProfile CreativeProfile?
-  schedules       Schedule[]
-  subscription    Subscription?
+  id               String            @id @default(cuid())
+  clerkUserId      String            @unique
+  email            String
+  zernioProfileId  String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  tiktokAccount    TikTokAccount?
+  videos           Video[]
+  creativeProfiles CreativeProfile[]
+  schedules        Schedule[]
+  subscription     Subscription?
 }
 
 model Subscription {
-  id                  String   @id @default(cuid())
-  userId              String   @unique
-  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  plan                String   @default("free")
-  videosUsedThisMonth Int      @default(0)
-  quotaResetAt        DateTime
-  bonusVideos         Int      @default(0)
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  id                     String    @id @default(cuid())
+  userId                 String    @unique
+  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan                   String    @default("free")
+  videosUsedThisMonth    Int       @default(0)
+  quotaResetAt           DateTime
+  bonusVideos            Int       @default(0)
+  stripeCustomerId       String?   @unique
+  stripeSubscriptionId   String?   @unique
+  stripePriceId          String?
+  stripeCurrentPeriodEnd DateTime?
+  cancelAtPeriodEnd      Boolean   @default(false)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
 }
 
 model TikTokAccount {
@@ -50,56 +55,64 @@ model TikTokAccount {
 }
 
 model Video {
-  id              String        @id @default(cuid())
-  userId          String
-  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tiktokAccountId String
-  tiktokAccount   TikTokAccount @relation(fields: [tiktokAccountId], references: [id])
-  prompt          String
-  status          String        @default("pending")
-  tiktokPostId    String?
-  errorMessage    String?
-  duration        Int           @default(8)
-  style           String?
-  tone            String?
-  language        String        @default("fr")
-  videoUrl        String?       @db.Text
-  videoCaption    String?       @db.Text
-  videoHashtags   String?       @db.Text
-  previewMode     Boolean       @default(false)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id                String           @id @default(cuid())
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tiktokAccountId   String
+  tiktokAccount     TikTokAccount    @relation(fields: [tiktokAccountId], references: [id])
+  creativeProfileId String?
+  creativeProfile   CreativeProfile? @relation(fields: [creativeProfileId], references: [id], onDelete: SetNull)
+  prompt            String
+  status            String           @default("pending")
+  tiktokPostId      String?
+  errorMessage      String?
+  duration          Int              @default(8)
+  style             String?
+  tone              String?
+  language          String           @default("fr")
+  videoUrl          String?          @db.Text
+  videoCaption      String?          @db.Text
+  videoHashtags     String?          @db.Text
+  previewMode       Boolean          @default(false)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 }
 
 model CreativeProfile {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  description String   @db.Text
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String     @default("Mon profil")
+  avatarUrl   String?    @db.Text
+  description String     @db.Text
   style       String?
   tone        String?
-  language    String   @default("fr")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  language    String     @default("fr")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  schedules   Schedule[]
+  videos      Video[]
 }
 
 model Schedule {
-  id             String    @id @default(cuid())
-  userId         String
-  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  prompt         String    @db.Text
-  frequency      String
-  time           String
-  timezone       String    @default("Europe/Paris")
-  active         Boolean   @default(true)
-  previewMode    Boolean   @default(false)
-  duration       Int       @default(8)
-  style          String?
-  tone           String?
-  language       String    @default("fr")
-  customHashtags String?   @db.Text
-  lastRunAt      DateTime?
-  nextRunAt      DateTime
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  id                String           @id @default(cuid())
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  creativeProfileId String?
+  creativeProfile   CreativeProfile? @relation(fields: [creativeProfileId], references: [id], onDelete: SetNull)
+  prompt            String           @db.Text
+  frequency         String
+  time              String
+  timezone          String           @default("Europe/Paris")
+  active            Boolean          @default(true)
+  previewMode       Boolean          @default(false)
+  duration          Int              @default(8)
+  style             String?
+  tone              String?
+  language          String           @default("fr")
+  customHashtags    String?          @db.Text
+  lastRunAt         DateTime?
+  nextRunAt         DateTime
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 }

@@ -1,6 +1,8 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import VideoList from "./video-list";
+import PaymentBanner from "./payment-banner";
 
 export default async function DashboardPage() {
   const { userId } = await auth();
@@ -12,6 +14,10 @@ export default async function DashboardPage() {
         <div className="mb-6">
           <h1 className="font-display text-3xl font-extrabold text-ink-primary">Mes vidéos</h1>
         </div>
+
+        <Suspense>
+          <PaymentBanner />
+        </Suspense>
 
         <VideoList />
       </div>

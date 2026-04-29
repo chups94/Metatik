@@ -26,7 +26,7 @@ export async function PUT(
   if (!schedule) return NextResponse.json({ error: "Schedule not found." }, { status: 404 });
 
   const body = await request.json();
-  const { prompt, frequency, time, timezone, previewMode, duration, style, tone, language, customHashtags } = body;
+  const { prompt, frequency, time, timezone, previewMode, duration, style, tone, language, customHashtags, creativeProfileId } = body;
 
   if (prompt !== undefined && !String(prompt).trim()) {
     return NextResponse.json({ error: "Prompt cannot be empty." }, { status: 400 });
@@ -48,6 +48,20 @@ export async function PUT(
 
   void newFrequency; // used only for type inference above
 
+  // Resolve creativeProfileId ownership
+  let resolvedProfileId: string | null | undefined = undefined;
+  if (creativeProfileId !== undefined) {
+    if (creativeProfileId === null || creativeProfileId === "") {
+      resolvedProfileId = null;
+    } else {
+      const user2 = await prisma.user.findUnique({ where: { clerkUserId: userId } });
+      if (user2) {
+        const cp = await db.creativeProfile.findUnique({ where: { id: creativeProfileId } });
+        resolvedProfileId = (cp && cp.userId === user2.id) ? creativeProfileId : null;
+      }
+    }
+  }
+
   const updated = await db.schedule.update({
     where: { id },
     data: {
@@ -63,6 +77,7 @@ export async function PUT(
       ...(customHashtags !== undefined
         ? { customHashtags: Array.isArray(customHashtags) ? JSON.stringify(customHashtags) : null }
         : {}),
+      ...(resolvedProfileId !== undefined ? { creativeProfileId: resolvedProfileId } : {}),
       ...(recalculate ? { nextRunAt: calculateInitialNextRunAt(newTime, newTimezone) } : {}),
     },
   });

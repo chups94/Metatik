@@ -7,6 +7,7 @@ const isPublicRoute = createRouteMatcher([
   "/api/tiktok/callback(.*)",
   "/api/videos/(.*)/callback",
   "/api/schedules/due",
+  "/api/stripe/webhook",
   "/terms(.*)",
   "/privacy(.*)",
 ]);

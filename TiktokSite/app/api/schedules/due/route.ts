@@ -20,8 +20,9 @@ export async function GET(request: NextRequest) {
     where: { active: true, nextRunAt: { lte: now } },
     include: {
       user: {
-        include: { tiktokAccount: true, creativeProfile: true },
+        include: { tiktokAccount: true },
       },
+      creativeProfile: true,
     },
   });
 
@@ -92,12 +93,13 @@ export async function GET(request: NextRequest) {
       ? (() => { try { return JSON.parse(schedule.customHashtags); } catch { return []; } })()
       : [];
 
-    const creativeProfile = user.creativeProfile;
+    const creativeProfile = schedule.creativeProfile;
 
     const video = await prisma.video.create({
       data: {
         userId: user.id,
         tiktokAccountId: user.tiktokAccount.id,
+        creativeProfileId: schedule.creativeProfileId || null,
         prompt: schedule.prompt,
         status: "pending",
         duration: schedule.duration,
@@ -139,7 +141,7 @@ export async function GET(request: NextRequest) {
               tone: schedule.tone || creativeProfile?.tone || "auto",
               language: schedule.language || creativeProfile?.language || "fr",
               customHashtags,
-              creativeProfile: creativeProfile?.description || null,
+              creativeProfile: creativeProfile?.description ?? null,
             },
             message: { text: schedule.prompt },
           }),

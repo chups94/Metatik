@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import { X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import GenerateForm from "./generate-form";
 import OnboardingModal from "./onboarding-modal";
@@ -46,19 +47,26 @@ type LandingPageProps = {
   tiktokConnected: boolean;
   isSignedIn: boolean;
   tiktokStatus?: string | null;
-  creativeProfile?: { style: string | null; tone: string | null; language: string } | null;
 };
 
 export default function LandingPage({
   tiktokConnected,
   isSignedIn,
   tiktokStatus,
-  creativeProfile,
 }: LandingPageProps) {
+  const router = useRouter();
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [bannerVisible, setBannerVisible] = useState(Boolean(tiktokStatus));
   const [recentVideos, setRecentVideos] = useState<VideoPreview[]>([]);
   const [billingAnnual, setBillingAnnual] = useState(false);
+
+  function goCheckout(path: string) {
+    if (!isSignedIn) {
+      router.push(`/sign-in?redirect_url=${encodeURIComponent(path)}`);
+    } else {
+      router.push(path);
+    }
+  }
 
   useEffect(() => {
     if (!isSignedIn) return;
@@ -268,7 +276,6 @@ export default function LandingPage({
               <GenerateForm
                 tiktokConnected={tiktokConnected}
                 isSignedIn={isSignedIn}
-                creativeProfile={creativeProfile}
               />
             </div>
           </div>
@@ -489,7 +496,7 @@ export default function LandingPage({
                 </li>
               </ul>
               <button
-                onClick={() => alert("Bientôt disponible !")}
+                onClick={() => goCheckout(`/checkout?plan=pro&billing=${billingAnnual ? "annual" : "monthly"}`)}
                 className="btn-glow mt-8 w-full rounded-xl bg-accent py-3 text-sm font-bold text-white transition-all hover:scale-[1.02] hover:opacity-90"
               >
                 Choisir Pro
@@ -540,7 +547,7 @@ export default function LandingPage({
                 </li>
               </ul>
               <button
-                onClick={() => alert("Bientôt disponible !")}
+                onClick={() => goCheckout(`/checkout?plan=business&billing=${billingAnnual ? "annual" : "monthly"}`)}
                 className="mt-8 w-full rounded-xl border border-white/20 py-3 text-sm font-semibold text-white transition-all hover:bg-white/5"
               >
                 Choisir Business
@@ -562,7 +569,7 @@ export default function LandingPage({
               <p className="mt-2 font-display text-3xl font-extrabold">4,99 €</p>
               <p className="mt-1 text-xs text-ink-faint">1,00 € / vidéo</p>
               <button
-                onClick={() => alert("Bientôt disponible !")}
+                onClick={() => goCheckout("/checkout?pack=5")}
                 className="mt-4 w-full rounded-xl border border-white/20 py-2.5 text-sm font-semibold text-white transition-all hover:bg-white/5"
               >
                 Acheter
@@ -576,7 +583,7 @@ export default function LandingPage({
               <p className="mt-2 font-display text-3xl font-extrabold">12,99 €</p>
               <p className="mt-1 text-xs text-ink-faint">0,87 € / vidéo</p>
               <button
-                onClick={() => alert("Bientôt disponible !")}
+                onClick={() => goCheckout("/checkout?pack=15")}
                 className="mt-4 w-full rounded-xl border border-white/20 py-2.5 text-sm font-semibold text-white transition-all hover:bg-white/5"
               >
                 Acheter
@@ -590,7 +597,7 @@ export default function LandingPage({
               <p className="mt-2 font-display text-3xl font-extrabold">34,99 €</p>
               <p className="mt-1 text-xs text-ink-faint">0,70 € / vidéo</p>
               <button
-                onClick={() => alert("Bientôt disponible !")}
+                onClick={() => goCheckout("/checkout?pack=50")}
                 className="mt-4 w-full rounded-xl border border-white/20 py-2.5 text-sm font-semibold text-white transition-all hover:bg-white/5"
               >
                 Acheter

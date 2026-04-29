@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
 
   const body = await request.json();
-  const { prompt, frequency, time, timezone = "Europe/Paris", previewMode = false, duration = 8, style = null, tone = null, language = "fr", customHashtags = [] } = body;
+  const { prompt, frequency, time, timezone = "Europe/Paris", previewMode = false, duration = 8, style = null, tone = null, language = "fr", customHashtags = [], creativeProfileId = null } = body;
 
   if (!prompt || !String(prompt).trim()) {
     return NextResponse.json({ error: "Prompt is required." }, { status: 400 });
@@ -51,9 +51,17 @@ export async function POST(request: NextRequest) {
 
   const nextRunAt = calculateInitialNextRunAt(time, timezone);
 
+  // Validate creativeProfileId ownership if provided
+  let resolvedProfileId: string | null = null;
+  if (creativeProfileId) {
+    const cp = await db.creativeProfile.findUnique({ where: { id: creativeProfileId } });
+    if (cp && cp.userId === user.id) resolvedProfileId = creativeProfileId;
+  }
+
   const schedule = await db.schedule.create({
     data: {
       userId: user.id,
+      creativeProfileId: resolvedProfileId,
       prompt: String(prompt).trim(),
       frequency,
       time,

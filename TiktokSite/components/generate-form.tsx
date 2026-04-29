@@ -1,27 +1,37 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Loader2, WandSparkles, ChevronDown, ChevronUp } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Loader2, WandSparkles, ChevronDown, ChevronUp, UserCircle, X } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useSubscription } from "@/hooks/useSubscription";
 
-type SubmitState = "idle" | "loading" | "success" | "error" | "no_tiktok" | "not_signed_in";
+type ProfileOption = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  description: string;
+};
 
-type CreativeProfileData = {
-  style?: string | null;
-  tone?: string | null;
-  language?: string | null;
-} | null;
+type SubmitState = "idle" | "loading" | "success" | "error" | "no_tiktok" | "not_signed_in";
 
 type Props = {
   tiktokConnected: boolean;
   isSignedIn: boolean;
-  creativeProfile?: CreativeProfileData;
 };
 
+function getInitials(name: string): string {
+  return (
+    name
+      .split(" ")
+      .slice(0, 2)
+      .map((w) => w[0] ?? "")
+      .join("")
+      .toUpperCase() || "P"
+  );
+}
 
-export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProfile }: Props) {
+export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
   const { plan } = useSubscription();
   const isFree = plan === "free";
   const [concept, setConcept] = useState("");
@@ -29,10 +39,34 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
 
-  // Options — pre-filled from creative profile
+  // Profile import
+  const [profiles, setProfiles] = useState<ProfileOption[]>([]);
+  const [selectedProfile, setSelectedProfile] = useState<ProfileOption | null>(null);
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const profileDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Options
   const [duration, setDuration] = useState("8");
   const [hashtags, setHashtags] = useState("");
   const [previewMode, setPreviewMode] = useState(false);
+
+  useEffect(() => {
+    if (isFree || !isSignedIn) return;
+    fetch("/api/profiles")
+      .then((r) => r.json())
+      .then((d) => setProfiles(d.profiles ?? []))
+      .catch(() => {});
+  }, [isFree, isSignedIn]);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (profileDropdownRef.current && !profileDropdownRef.current.contains(e.target as Node)) {
+        setShowProfileDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const disabled = useMemo(
     () => status === "loading" || concept.trim().length < 3,
@@ -72,6 +106,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
           language: "fr",
           customHashtags,
           previewMode: isFree ? false : previewMode,
+          creativeProfileId: selectedProfile?.id ?? null,
         }),
       });
 
@@ -113,6 +148,85 @@ export default function GenerateForm({ tiktokConnected, isSignedIn, creativeProf
         disabled={status === "loading"}
         className="w-full rounded-xl border border-border bg-surface-2 px-4 py-4 text-sm text-ink-primary placeholder:text-ink-faint outline-none transition focus:border-accent/50 focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
       />
+
+      {/* Profile import */}
+      <div className="relative" ref={profileDropdownRef}>
+        {selectedProfile ? (
+          <div className="flex items-center gap-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2">
+            {selectedProfile.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={selectedProfile.avatarUrl} alt={selectedProfile.name} className="h-6 w-6 rounded-full object-cover flex-shrink-0" />
+            ) : (
+              <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent">
+                {getInitials(selectedProfile.name)}
+              </div>
+            )}
+            <span className="flex-1 truncate text-xs font-semibold text-accent">{selectedProfile.name}</span>
+            <button
+              type="button"
+              onClick={() => setSelectedProfile(null)}
+              className="flex-shrink-0 rounded p-0.5 text-ink-muted hover:text-ink-primary"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : (
+          <div className="group/profile relative">
+            <button
+              type="button"
+              disabled={isFree}
+              onClick={() => !isFree && setShowProfileDropdown((v) => !v)}
+              className={`flex w-full items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink-primary ${isFree ? "cursor-not-allowed opacity-50" : ""}`}
+            >
+              <UserCircle className="h-3.5 w-3.5 flex-shrink-0" />
+              <span className="flex-1 text-left">Importer un profil IA</span>
+              {isFree && <span className="text-xs opacity-60">🔒</span>}
+            </button>
+            {isFree && (
+              <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1 w-56 -translate-x-1/2 opacity-0 invisible transition-all duration-150 group-hover/profile:opacity-100 group-hover/profile:visible">
+                <div className="rounded-lg border px-3 py-2 text-xs text-white shadow-xl" style={{ background: "#1a1a1a", borderColor: "rgba(255,0,80,0.3)" }}>
+                  Fonctionnalité réservée aux plans Pro et Business.
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {showProfileDropdown && !isFree && (
+          <div className="absolute left-0 right-0 top-full z-40 mt-1 rounded-2xl border border-border bg-surface p-2 shadow-xl">
+            {profiles.length === 0 ? (
+              <div className="px-3 py-3 text-center text-xs text-ink-faint">
+                Aucun profil.{" "}
+                <Link href="/profile" className="text-accent underline">
+                  En créer un
+                </Link>
+              </div>
+            ) : (
+              profiles.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => { setSelectedProfile(p); setShowProfileDropdown(false); }}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-white/5"
+                >
+                  {p.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.avatarUrl} alt={p.name} className="h-7 w-7 rounded-full object-cover flex-shrink-0" />
+                  ) : (
+                    <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent">
+                      {getInitials(p.name)}
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-semibold text-ink-primary">{p.name}</p>
+                    <p className="truncate text-xs text-ink-faint">{p.description}</p>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Advanced options accordion */}
       <button

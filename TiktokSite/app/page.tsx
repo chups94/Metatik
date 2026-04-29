@@ -13,7 +13,6 @@ export default async function Page({
   const { tiktok } = await searchParams;
 
   let tiktokConnected = false;
-  let creativeProfile: { style: string | null; tone: string | null; language: string } | null = null;
 
   if (userId) {
     const clerkUser = await currentUser();
@@ -29,12 +28,6 @@ export default async function Page({
     });
 
     tiktokConnected = Boolean(user?.tiktokAccount);
-
-    if (user) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const profile = await (prisma as any).creativeProfile.findUnique({ where: { userId: user.id } });
-      if (profile) creativeProfile = { style: profile.style, tone: profile.tone, language: profile.language };
-    }
   }
 
   return (
@@ -42,7 +35,6 @@ export default async function Page({
       tiktokConnected={tiktokConnected}
       isSignedIn={Boolean(userId)}
       tiktokStatus={tiktok ?? null}
-      creativeProfile={creativeProfile}
     />
   );
 }

@@ -11,6 +11,9 @@ type SettingsData = {
     videosUsedThisMonth: number;
     bonusVideos: number;
     quotaResetAt: string | null;
+    stripeCurrentPeriodEnd?: string | null;
+    cancelAtPeriodEnd?: boolean;
+    stripeSubscriptionId?: string | null;
   };
   tiktokAccount: { displayName: string | null; avatarUrl: string | null } | null;
   clerkEmail: string;
@@ -120,6 +123,30 @@ export default function SettingsPage() {
         year: "numeric",
       })
     : "—";
+  const periodEndDate = data.subscription.stripeCurrentPeriodEnd
+    ? new Date(data.subscription.stripeCurrentPeriodEnd).toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : null;
+  const hasStripeSubscription = Boolean(data.subscription.stripeSubscriptionId);
+  const cancelAtPeriodEnd = data.subscription.cancelAtPeriodEnd ?? false;
+
+  async function openPortal() {
+    setActionLoading("portal");
+    setError(null);
+    try {
+      const res = await fetch("/api/stripe/portal", { method: "POST" });
+      const d = await res.json();
+      if (d.url) window.location.href = d.url;
+      else setError(d.error ?? "Impossible d'ouvrir le portail.");
+    } catch {
+      setError("Erreur réseau.");
+    } finally {
+      setActionLoading(null);
+    }
+  }
 
   return (
     <main className="min-h-screen px-8 pb-16 pt-8">
@@ -145,7 +172,7 @@ export default function SettingsPage() {
         <div className="rounded-2xl border border-border bg-surface p-6 space-y-4">
           <h2 className="text-xs font-bold uppercase tracking-widest text-ink-faint">📋 Mon plan</h2>
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xl font-extrabold text-ink-primary">
                 {planMeta.badge && <span className="mr-1.5">{planMeta.badge}</span>}
@@ -155,12 +182,24 @@ export default function SettingsPage() {
                 {used} / {total} vidéos utilisées ce mois
               </p>
             </div>
-            <button
-              onClick={() => alert("Bientôt disponible !")}
-              className="rounded-xl border border-accent/30 bg-accent/10 px-4 py-2 text-xs font-semibold text-accent transition-all hover:bg-accent/20"
-            >
-              Changer de plan →
-            </button>
+            <div className="flex flex-shrink-0 flex-wrap gap-2">
+              {hasStripeSubscription ? (
+                <button
+                  onClick={openPortal}
+                  disabled={actionLoading === "portal"}
+                  className="rounded-xl border border-accent/30 bg-accent/10 px-4 py-2 text-xs font-semibold text-accent transition-all hover:bg-accent/20 disabled:opacity-50"
+                >
+                  {actionLoading === "portal" ? "Chargement…" : "Gérer mon abonnement →"}
+                </button>
+              ) : (
+                <Link
+                  href="/#pricing"
+                  className="rounded-xl border border-accent/30 bg-accent/10 px-4 py-2 text-xs font-semibold text-accent transition-all hover:bg-accent/20"
+                >
+                  Changer de plan →
+                </Link>
+              )}
+            </div>
           </div>
 
           <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
@@ -179,7 +218,16 @@ export default function SettingsPage() {
               </span>
             )}
             <span>🔄 Reset le {resetDate}</span>
+            {periodEndDate && !cancelAtPeriodEnd && (
+              <span>📅 Renouvellement le {periodEndDate}</span>
+            )}
           </div>
+
+          {cancelAtPeriodEnd && periodEndDate && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-300">
+              ⚠️ Votre abonnement sera annulé le <strong>{periodEndDate}</strong>. Vous conservez l&apos;accès jusqu&apos;à cette date.
+            </div>
+          )}
         </div>
 
         {/* ── User data ── */}

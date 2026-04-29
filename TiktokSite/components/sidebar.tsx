@@ -17,7 +17,7 @@ const navItems = [
   { href: "/", label: "Accueil", icon: Home, exact: true, proOnly: false },
   { href: "/dashboard", label: "Mes vidéos", icon: Film, exact: true, proOnly: false },
   { href: "/dashboard/schedules", label: "Planifications", icon: CalendarClock, exact: false, proOnly: true },
-  { href: "/profile", label: "Mon profil IA", icon: User, exact: false, proOnly: true },
+  { href: "/profile", label: "Mes profils IA", icon: User, exact: false, proOnly: true },
   { href: "/dashboard/settings", label: "Paramètres", icon: Settings, exact: false, proOnly: false },
   { href: "/#pricing", label: "Tarifs", icon: CreditCard, exact: true, proOnly: false },
 ];
