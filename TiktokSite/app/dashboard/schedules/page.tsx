@@ -3,17 +3,15 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import ScheduleList from "./schedule-list";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 export default async function SchedulesPage() {
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
 
-  const user = await db.user.findUnique({ where: { clerkUserId: userId } });
+  const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
   if (!user) redirect("/");
 
-  const sub = await db.subscription.findUnique({ where: { userId: user.id } });
+  const sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
   if (!sub || sub.plan === "free") redirect("/dashboard/settings?upgrade=true");
 
   return (

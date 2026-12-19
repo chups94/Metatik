@@ -4,8 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { getValidAccessToken } from "@/lib/tiktok";
 import { PLAN_LIMITS, PlanType, nextMonthStart } from "@/lib/plans";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 type SubData = {
   id: string;
@@ -51,8 +49,8 @@ export async function POST(request: NextRequest) {
   // ── Quota check ──────────────────────────────────────────
   const now = new Date();
 
-  const rawSub = (await db.subscription.findUnique({ where: { userId: user.id } })) as SubData | null;
-  const createdSub: SubData = rawSub ?? ((await db.subscription.create({
+  const rawSub = (await prisma.subscription.findUnique({ where: { userId: user.id } })) as SubData | null;
+  const createdSub: SubData = rawSub ?? ((await prisma.subscription.create({
     data: {
       userId: user.id,
       plan: "free",
@@ -63,7 +61,7 @@ export async function POST(request: NextRequest) {
   })) as SubData);
 
   const sub: SubData = now >= new Date(createdSub.quotaResetAt)
-    ? ((await db.subscription.update({
+    ? ((await prisma.subscription.update({
         where: { id: createdSub.id },
         data: { videosUsedThisMonth: 0, quotaResetAt: nextMonthStart() },
       })) as SubData)
@@ -92,7 +90,7 @@ export async function POST(request: NextRequest) {
   type ProfileShape = { description: string | null; style: string | null; tone: string | null; language: string };
   let profile: ProfileShape | null = null;
   if (creativeProfileId) {
-    const found = await db.creativeProfile.findUnique({ where: { id: creativeProfileId } });
+    const found = await prisma.creativeProfile.findUnique({ where: { id: creativeProfileId } });
     if (found && found.userId === user.id) {
       profile = found as ProfileShape;
     }

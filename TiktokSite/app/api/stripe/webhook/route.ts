@@ -7,8 +7,6 @@ import { PRICE_TO_PLAN } from "@/lib/stripe-prices";
 import { nextMonthStart } from "@/lib/plans";
 import Stripe from "stripe";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 function getSubscriptionPeriodEnd(sub: Stripe.Subscription): Date | null {
   const end = sub.items.data[0]?.current_period_end;
@@ -50,12 +48,12 @@ export async function POST(request: NextRequest) {
           : subscription.customer.id;
         const periodEnd = getSubscriptionPeriodEnd(subscription);
 
-        const existingSub = await db.subscription.findFirst({ where: { stripeCustomerId: customerId } });
+        const existingSub = await prisma.subscription.findFirst({ where: { stripeCustomerId: customerId } });
         if (!existingSub) break;
 
         const isRenewal = invoice.billing_reason === "subscription_cycle";
 
-        await db.subscription.update({
+        await prisma.subscription.update({
           where: { id: existingSub.id },
           data: {
             plan,
@@ -78,10 +76,10 @@ export async function POST(request: NextRequest) {
         const plan = PRICE_TO_PLAN[priceId ?? ""];
         const periodEnd = getSubscriptionPeriodEnd(subscription);
 
-        const existingSub = await db.subscription.findFirst({ where: { stripeCustomerId: customerId } });
+        const existingSub = await prisma.subscription.findFirst({ where: { stripeCustomerId: customerId } });
         if (!existingSub) break;
 
-        await db.subscription.update({
+        await prisma.subscription.update({
           where: { id: existingSub.id },
           data: {
             ...(plan ? { plan, stripePriceId: priceId } : {}),
@@ -98,10 +96,10 @@ export async function POST(request: NextRequest) {
           ? subscription.customer
           : subscription.customer.id;
 
-        const existingSub = await db.subscription.findFirst({ where: { stripeCustomerId: customerId } });
+        const existingSub = await prisma.subscription.findFirst({ where: { stripeCustomerId: customerId } });
         if (!existingSub) break;
 
-        await db.subscription.update({
+        await prisma.subscription.update({
           where: { id: existingSub.id },
           data: {
             plan: "free",
@@ -122,10 +120,10 @@ export async function POST(request: NextRequest) {
         const videos = parseInt(packVideos, 10);
         if (isNaN(videos) || videos <= 0) break;
 
-        const sub = await db.subscription.findUnique({ where: { userId } });
+        const sub = await prisma.subscription.findUnique({ where: { userId } });
         if (!sub) break;
 
-        await db.subscription.update({
+        await prisma.subscription.update({
           where: { id: sub.id },
           data: { bonusVideos: { increment: videos } },
         });

@@ -3,8 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { calculateInitialNextRunAt, VALID_FREQUENCIES } from "@/lib/schedule-utils";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 export async function GET() {
   const { userId } = await auth();
@@ -13,7 +11,7 @@ export async function GET() {
   const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
   if (!user) return NextResponse.json({ schedules: [] });
 
-  const schedules = await db.schedule.findMany({
+  const schedules = await prisma.schedule.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "desc" },
   });
@@ -44,7 +42,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Duration must be 4, 6 or 8." }, { status: 400 });
   }
 
-  const activeCount = await db.schedule.count({ where: { userId: user.id, active: true } });
+  const activeCount = await prisma.schedule.count({ where: { userId: user.id, active: true } });
   if (activeCount >= 10) {
     return NextResponse.json({ error: "Maximum 10 active schedules per account." }, { status: 400 });
   }
@@ -54,11 +52,11 @@ export async function POST(request: NextRequest) {
   // Validate creativeProfileId ownership if provided
   let resolvedProfileId: string | null = null;
   if (creativeProfileId) {
-    const cp = await db.creativeProfile.findUnique({ where: { id: creativeProfileId } });
+    const cp = await prisma.creativeProfile.findUnique({ where: { id: creativeProfileId } });
     if (cp && cp.userId === user.id) resolvedProfileId = creativeProfileId;
   }
 
-  const schedule = await db.schedule.create({
+  const schedule = await prisma.schedule.create({
     data: {
       userId: user.id,
       creativeProfileId: resolvedProfileId,

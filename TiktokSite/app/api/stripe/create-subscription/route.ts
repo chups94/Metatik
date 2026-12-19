@@ -6,8 +6,6 @@ import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
 import { PRICE_TO_PLAN } from "@/lib/stripe-prices";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 export async function POST(request: NextRequest) {
   const { userId } = await auth();
@@ -23,7 +21,7 @@ export async function POST(request: NextRequest) {
   const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
   if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
 
-  let sub = await db.subscription.findUnique({ where: { userId: user.id } });
+  let sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
 
   // Block if already has active subscription
   if (sub?.stripeSubscriptionId) {
@@ -45,7 +43,7 @@ export async function POST(request: NextRequest) {
     });
     customerId = customer.id;
     if (sub) {
-      await db.subscription.update({ where: { userId: user.id }, data: { stripeCustomerId: customerId } });
+      await prisma.subscription.update({ where: { userId: user.id }, data: { stripeCustomerId: customerId } });
     }
   }
 
