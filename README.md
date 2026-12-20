@@ -20,7 +20,7 @@ Live: [metatik.vercel.app](https://metatik.vercel.app)
 ## Architecture
 
 ```
-Browser ──▶ Next.js app (Vercel) ──▶ PostgreSQL (Prisma)
+Browser ──▶ Next.js app (Vercel) ──▶ PostgreSQL on Neon (Prisma)
                │   ▲
                │   └── callbacks (X-Callback-Secret) ──┐
                ▼                                       │
@@ -43,7 +43,7 @@ Clerk  ──session──────────▶ middleware protects every 
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | UI | Tailwind CSS, Framer Motion, Lucide icons |
 | Auth | Clerk |
-| Database | PostgreSQL + Prisma |
+| Database | PostgreSQL (Neon) + Prisma migrations |
 | Payments | Stripe (subscriptions, one-off payments, customer portal, webhooks) |
 | Integrations | TikTok Login Kit and Content Posting API, n8n |
 | Hosting | Vercel |
@@ -72,7 +72,7 @@ Requirements: Node.js 20+ and a PostgreSQL database.
 cd TiktokSite
 npm install
 cp .env.example .env      # then fill in the keys (Clerk, Stripe, TikTok, n8n)
-npx prisma db push        # create the tables
+npx prisma migrate deploy # create the tables
 npm run dev               # http://localhost:3000
 ```
 
@@ -81,9 +81,11 @@ Useful scripts:
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server |
-| `npm run build` | Generate the Prisma client and build for production |
+| `npm run build` | Generate the Prisma client, apply pending migrations and build |
 | `npm run typecheck` | TypeScript check |
-| `npm run prisma:push` | Sync the Prisma schema with the database |
+| `npm run db:migrate` | Create a new migration after changing the Prisma schema |
+
+In production, the database is Neon, added through the Vercel Marketplace: it provides `DATABASE_URL` and `DATABASE_URL_UNPOOLED`, and each deployment applies pending migrations before building.
 
 Every environment variable is listed with a comment in [`TiktokSite/.env.example`](TiktokSite/.env.example).
 
