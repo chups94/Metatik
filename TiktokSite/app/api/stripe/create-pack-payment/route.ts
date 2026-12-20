@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
 import { PACK_VIDEOS, PACK_PRICES_EUR } from "@/lib/stripe-prices";
+import { tr } from "@/lib/i18n-server";
 
 
 export async function POST(request: NextRequest) {
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest) {
   const packAmount = PACK_PRICES_EUR[priceId];
 
   if (!packVideos || !packAmount) {
-    return NextResponse.json({ error: "Pack invalide." }, { status: 400 });
+    return NextResponse.json({ error: await tr("Pack invalide.", "Invalid pack.") }, { status: 400 });
   }
 
   const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });

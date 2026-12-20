@@ -11,6 +11,7 @@
     "db:migrate": "prisma migrate dev"
   },
   "dependencies": {
+    "@clerk/localizations": "^4.30.0",
     "@clerk/nextjs": "^6.15.0",
     "@prisma/client": "^6.5.0",
     "@stripe/react-stripe-js": "^6.3.0",

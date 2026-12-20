@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getValidAccessToken } from "@/lib/tiktok";
 import { PLAN_LIMITS, PlanType, nextMonthStart } from "@/lib/plans";
+import { tr } from "@/lib/i18n-server";
 
 
 type SubData = {
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
 
   if (!user?.tiktokAccount) {
     return NextResponse.json(
-      { error: "No TikTok account linked. Please connect your TikTok account first.", code: "NO_TIKTOK" },
+      { error: await tr("Aucun compte TikTok lié. Connecte d'abord ton compte TikTok.", "No TikTok account linked. Please connect your TikTok account first."), code: "NO_TIKTOK" },
       { status: 400 },
     );
   }
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
 
   if (duration > limits.maxDuration) {
     return NextResponse.json(
-      { error: `Ton plan ${plan} limite la durée à ${limits.maxDuration}s.`, code: "DURATION_EXCEEDED" },
+      { error: await tr(`Ton plan ${plan} limite la durée à ${limits.maxDuration}s.`, `Your ${plan} plan limits videos to ${limits.maxDuration}s.`), code: "DURATION_EXCEEDED" },
       { status: 403 },
     );
   }
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest) {
   const available = limits.videosPerMonth - sub.videosUsedThisMonth + sub.bonusVideos;
   if (available <= 0) {
     return NextResponse.json(
-      { error: "Quota dépassé. Upgrade ton plan ou achète un pack.", code: "QUOTA_EXCEEDED" },
+      { error: await tr("Quota dépassé. Upgrade ton plan ou achète un pack.", "Quota reached. Upgrade your plan or buy a pack."), code: "QUOTA_EXCEEDED" },
       { status: 403 },
     );
   }
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
   const tokenResult = await getValidAccessToken(userId);
   if (!tokenResult) {
     return NextResponse.json(
-      { error: "Could not retrieve a valid TikTok token. Please re-link your account.", code: "TOKEN_ERROR" },
+      { error: await tr("Impossible de récupérer un jeton TikTok valide. Relie ton compte.", "Could not retrieve a valid TikTok token. Please re-link your account."), code: "TOKEN_ERROR" },
       { status: 400 },
     );
   }

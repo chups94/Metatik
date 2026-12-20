@@ -1,44 +1,10 @@
 import Link from "next/link";
+import { Section, Ul } from "@/components/legal";
+import { getLang } from "@/lib/i18n-server";
+import TermsEn from "./terms-en";
 import { Scale, AlertCircle } from "lucide-react";
 
-function Section({
-  num,
-  title,
-  children,
-}: {
-  num: number;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="scroll-mt-8">
-      <div className="mb-3 flex items-center gap-3">
-        <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-[#FF0050]/10 text-xs font-bold text-[#FF0050]">
-          {num}
-        </span>
-        <h2 className="text-base font-bold text-white">{title}</h2>
-      </div>
-      <div className="space-y-2 pl-10 text-sm leading-relaxed text-white/65">
-        {children}
-      </div>
-    </section>
-  );
-}
-
-function Ul({ items }: { items: string[] }) {
-  return (
-    <ul className="space-y-1.5">
-      {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-2.5">
-          <span className="mt-[7px] h-1 w-1 flex-shrink-0 rounded-full bg-[#FF0050]/70" />
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export default function TermsPage() {
+function TermsFr() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] px-4 py-12 text-white">
       <div className="mx-auto max-w-[900px] space-y-10">
@@ -352,4 +318,8 @@ export default function TermsPage() {
       </div>
     </div>
   );
+}
+
+export default async function TermsPage() {
+  return (await getLang()) === "en" ? <TermsEn /> : <TermsFr />;
 }

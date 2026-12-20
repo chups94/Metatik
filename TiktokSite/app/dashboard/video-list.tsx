@@ -1,6 +1,63 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLang } from "@/components/language-provider";
+import type { Lang } from "@/lib/i18n";
+
+const T = {
+  fr: {
+    noPrompt: "Aucun prompt renseigné",
+    dateLocale: "fr-FR",
+    status: {
+      expired: "❌ Échouée",
+      generating: "⏳ Génération en cours…",
+      ready_to_review: "👁️ En attente de validation",
+      publishing: "📤 Publication en cours…",
+      published: "✅ Publiée",
+      cancelled: "🚫 Annulée",
+      failed: "❌ Erreur",
+    },
+    publishError: "Erreur lors de la publication.",
+    deleteError: "Erreur lors de la suppression.",
+    networkError: "Erreur réseau.",
+    videoTitle: "Vidéo TikTok",
+    expired: "La génération a expiré.",
+    hashtagsPlaceholder: "#MonHashtag #Viral #FYP",
+    publishing: "Publication…",
+    publish: "🚀 Publier",
+    deleting: "Suppression…",
+    delete: "🗑️ Supprimer",
+    loading: "Chargement…",
+    empty: "Aucune vidéo pour l'instant.",
+    emptySub: "Génère ta première vidéo depuis la page d'accueil.",
+  },
+  en: {
+    noPrompt: "No prompt provided",
+    dateLocale: "en-GB",
+    status: {
+      expired: "❌ Failed",
+      generating: "⏳ Generating…",
+      ready_to_review: "👁️ Awaiting approval",
+      publishing: "📤 Posting…",
+      published: "✅ Posted",
+      cancelled: "🚫 Cancelled",
+      failed: "❌ Error",
+    },
+    publishError: "Error while posting.",
+    deleteError: "Error while deleting.",
+    networkError: "Network error.",
+    videoTitle: "TikTok video",
+    expired: "The generation timed out.",
+    hashtagsPlaceholder: "#MyHashtag #Viral #FYP",
+    publishing: "Posting…",
+    publish: "🚀 Post",
+    deleting: "Deleting…",
+    delete: "🗑️ Delete",
+    loading: "Loading…",
+    empty: "No videos yet.",
+    emptySub: "Generate your first video from the home page.",
+  },
+};
 
 type VideoItem = {
   id: string;
@@ -17,71 +74,73 @@ type VideoItem = {
 
 const ACTIVE_STATUSES = new Set(["pending", "generating", "publishing"]);
 
-function getPromptPreview(prompt: string, maxChars = 100): string {
+function getPromptPreview(prompt: string, lang: Lang, maxChars = 100): string {
   const clean = prompt.replace(/\s+/g, " ").trim();
-  if (!clean) return "Aucun prompt renseigné";
+  if (!clean) return T[lang].noPrompt;
   if (clean.length <= maxChars) return clean;
   const cut = clean.slice(0, maxChars);
   const lastSpace = cut.lastIndexOf(" ");
   return `${(lastSpace > 50 ? cut.slice(0, lastSpace) : cut).trim()}…`;
 }
 
-function formatVideoTitle(createdAt: string): string {
-  return new Date(createdAt).toLocaleDateString("fr-FR", {
+function formatVideoTitle(createdAt: string, lang: Lang): string {
+  const formatted = new Date(createdAt).toLocaleDateString(T[lang].dateLocale, {
     day: "numeric",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
-  }).replace(":", "h");
+  });
+  return lang === "fr" ? formatted.replace(":", "h") : formatted;
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const s = T[useLang().lang].status;
   if (status === "expired") {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-400">
-        ❌ Échouée
+        {s.expired}
       </span>
     );
   }
   if (status === "pending" || status === "generating") {
     return (
       <span className="inline-flex animate-pulse items-center gap-1 rounded-full bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-400">
-        ⏳ Génération en cours…
+        {s.generating}
       </span>
     );
   }
   if (status === "ready_to_review") {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-yellow-500/10 px-2.5 py-1 text-xs font-semibold text-yellow-400">
-        👁️ En attente de validation
+        {s.ready_to_review}
       </span>
     );
   }
   if (status === "publishing") {
     return (
       <span className="inline-flex animate-pulse items-center gap-1 rounded-full bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-400">
-        📤 Publication en cours…
+        {s.publishing}
       </span>
     );
   }
   if (status === "published") {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-brand-teal/10 px-2.5 py-1 text-xs font-semibold text-brand-teal">
-        ✅ Publiée
+        {s.published}
       </span>
     );
   }
   if (status === "cancelled") {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-xs font-semibold text-ink-faint">
-        🚫 Annulée
+        {s.cancelled}
       </span>
     );
   }
   if (status === "failed") {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-400">
-        ❌ Erreur
+        {s.failed}
       </span>
     );
   }
@@ -99,6 +158,8 @@ function VideoCard({
     (video.status === "generating" || video.status === "pending") &&
     Date.now() - new Date(video.createdAt).getTime() > 10 * 60 * 1000;
   const effectiveStatus = isExpired ? "expired" : video.status;
+  const { lang } = useLang();
+  const t = T[lang];
 
   const [caption, setCaption] = useState(video.videoCaption ?? "");
   const [hashtags, setHashtags] = useState(video.videoHashtags ?? "");
@@ -117,12 +178,12 @@ function VideoCard({
       });
       const data = await res.json();
       if (!res.ok) {
-        setActionError(data.error ?? "Erreur lors de la publication.");
+        setActionError(data.error ?? t.publishError);
       } else {
         onRefresh();
       }
     } catch {
-      setActionError("Erreur réseau.");
+      setActionError(t.networkError);
     } finally {
       setPublishing(false);
     }
@@ -135,12 +196,12 @@ function VideoCard({
       const res = await fetch(`/api/videos/${video.id}/cancel`, { method: "POST" });
       const data = await res.json();
       if (!res.ok) {
-        setActionError(data.error ?? "Erreur lors de la suppression.");
+        setActionError(data.error ?? t.deleteError);
       } else {
         onRefresh();
       }
     } catch {
-      setActionError("Erreur réseau.");
+      setActionError(t.networkError);
     } finally {
       setCancelling(false);
     }
@@ -151,11 +212,11 @@ function VideoCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-ink-primary">
-            Vidéo TikTok · {formatVideoTitle(video.createdAt)}
+            {t.videoTitle} · {formatVideoTitle(video.createdAt, lang)}
           </p>
           {video.prompt && (
             <p className="mt-0.5 truncate text-xs text-ink-faint" title={video.prompt}>
-              {getPromptPreview(video.prompt)}
+              {getPromptPreview(video.prompt, lang)}
             </p>
           )}
         </div>
@@ -163,7 +224,7 @@ function VideoCard({
       </div>
 
       {isExpired && (
-        <p className="text-xs text-red-400">La génération a expiré.</p>
+        <p className="text-xs text-red-400">{t.expired}</p>
       )}
 
       {video.status === "failed" && video.errorMessage && (
@@ -199,7 +260,7 @@ function VideoCard({
               type="text"
               value={hashtags}
               onChange={(e) => setHashtags(e.target.value)}
-              placeholder="#MonHashtag #Viral #FYP"
+              placeholder={t.hashtagsPlaceholder}
               className="w-full rounded-xl border border-border bg-surface-2 px-3 py-2 text-xs text-ink-primary placeholder:text-ink-faint outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20"
             />
           </div>
@@ -216,14 +277,14 @@ function VideoCard({
               disabled={publishing || cancelling}
               className="flex-1 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
             >
-              {publishing ? "Publication…" : "🚀 Publier"}
+              {publishing ? t.publishing : t.publish}
             </button>
             <button
               onClick={handleCancel}
               disabled={publishing || cancelling}
               className="flex-1 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs font-bold text-red-400 transition-opacity hover:opacity-90 disabled:opacity-50"
             >
-              {cancelling ? "Suppression…" : "🗑️ Supprimer"}
+              {cancelling ? t.deleting : t.delete}
             </button>
           </div>
         </div>
@@ -236,6 +297,7 @@ export default function VideoList() {
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [loading, setLoading] = useState(true);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const t = T[useLang().lang];
 
   const fetchVideos = useCallback(async () => {
     try {
@@ -268,7 +330,7 @@ export default function VideoList() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24 text-ink-faint text-sm">
-        Chargement…
+        {t.loading}
       </div>
     );
   }
@@ -276,9 +338,9 @@ export default function VideoList() {
   if (videos.length === 0) {
     return (
       <div className="rounded-2xl border border-border bg-surface p-10 text-center">
-        <p className="text-ink-muted text-sm">Aucune vidéo pour l&apos;instant.</p>
+        <p className="text-ink-muted text-sm">{t.empty}</p>
         <p className="mt-1 text-xs text-ink-faint">
-          Génère ta première vidéo depuis la page d&apos;accueil.
+          {t.emptySub}
         </p>
       </div>
     );

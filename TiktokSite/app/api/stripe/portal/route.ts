@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
+import { tr } from "@/lib/i18n-server";
 
 
 export async function POST() {
@@ -15,7 +16,7 @@ export async function POST() {
 
   const sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
   if (!sub?.stripeCustomerId) {
-    return NextResponse.json({ error: "Aucun abonnement Stripe trouvé." }, { status: 400 });
+    return NextResponse.json({ error: await tr("Aucun abonnement Stripe trouvé.", "No Stripe subscription found.") }, { status: 400 });
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://metatik.fr";

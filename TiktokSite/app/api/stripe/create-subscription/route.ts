@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
 import { PRICE_TO_PLAN } from "@/lib/stripe-prices";
+import { tr } from "@/lib/i18n-server";
 
 
 export async function POST(request: NextRequest) {
@@ -15,7 +16,7 @@ export async function POST(request: NextRequest) {
   const { priceId } = body as { priceId: string };
 
   if (!priceId || !PRICE_TO_PLAN[priceId]) {
-    return NextResponse.json({ error: "Price ID invalide." }, { status: 400 });
+    return NextResponse.json({ error: await tr("Price ID invalide.", "Invalid price ID.") }, { status: 400 });
   }
 
   const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
@@ -28,7 +29,13 @@ export async function POST(request: NextRequest) {
     const existing = await getStripe().subscriptions.retrieve(sub.stripeSubscriptionId).catch(() => null);
     if (existing && existing.status !== "canceled") {
       return NextResponse.json(
-        { error: "Vous avez déjà un abonnement actif. Gérez-le depuis les paramètres." },
+        {
+          error: await tr(
+            "Vous avez déjà un abonnement actif. Gérez-le depuis les paramètres.",
+            "You already have an active subscription. Manage it from your settings.",
+          ),
+          code: "ALREADY_SUBSCRIBED",
+        },
         { status: 400 },
       );
     }
@@ -61,7 +68,7 @@ export async function POST(request: NextRequest) {
   const clientSecret = invoice?.payment_intent?.client_secret as string | null;
 
   if (!clientSecret) {
-    return NextResponse.json({ error: "Impossible de créer le paiement." }, { status: 500 });
+    return NextResponse.json({ error: await tr("Impossible de créer le paiement.", "Couldn't create the payment.") }, { status: 500 });
   }
 
   return NextResponse.json({ clientSecret, subscriptionId: subscription.id });

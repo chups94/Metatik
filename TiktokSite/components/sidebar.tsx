@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Home, Film, CalendarClock, User, ChevronUp, CreditCard, Settings, HelpCircle } from "lucide-react";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useLang } from "./language-provider";
 
 type SidebarProps = {
   tiktokConnected: boolean;
@@ -14,17 +15,61 @@ type SidebarProps = {
 };
 
 const navItems = [
-  { href: "/", label: "Accueil", icon: Home, exact: true, proOnly: false },
-  { href: "/dashboard", label: "Mes vidéos", icon: Film, exact: true, proOnly: false },
-  { href: "/dashboard/schedules", label: "Planifications", icon: CalendarClock, exact: false, proOnly: true },
-  { href: "/profile", label: "Mes profils IA", icon: User, exact: false, proOnly: true },
-  { href: "/dashboard/settings", label: "Paramètres", icon: Settings, exact: false, proOnly: false },
-  { href: "/#pricing", label: "Tarifs", icon: CreditCard, exact: true, proOnly: false },
-  { href: "/dashboard/help", label: "Besoin d'aide ?", icon: HelpCircle, exact: false, proOnly: false },
-];
+  { href: "/", key: "home", icon: Home, exact: true, proOnly: false },
+  { href: "/dashboard", key: "videos", icon: Film, exact: true, proOnly: false },
+  { href: "/dashboard/schedules", key: "schedules", icon: CalendarClock, exact: false, proOnly: true },
+  { href: "/profile", key: "profiles", icon: User, exact: false, proOnly: true },
+  { href: "/dashboard/settings", key: "settings", icon: Settings, exact: false, proOnly: false },
+  { href: "/#pricing", key: "pricing", icon: CreditCard, exact: true, proOnly: false },
+  { href: "/dashboard/help", key: "help", icon: HelpCircle, exact: false, proOnly: false },
+] as const;
+
+const T = {
+  fr: {
+    nav: {
+      home: "Accueil",
+      videos: "Mes vidéos",
+      schedules: "Planifications",
+      profiles: "Mes profils IA",
+      settings: "Paramètres",
+      pricing: "Tarifs",
+      help: "Besoin d'aide ?",
+    },
+    unlinkError: "Erreur, réessaie.",
+    locked: "Fonctionnalité réservée aux plans Pro et Business. Mettez à niveau votre forfait.",
+    goPro: "Passe en",
+    goProSub: "Plus de vidéos, plus de vues.",
+    discover: "Découvrir →",
+    linkTiktok: "🎵 Lier TikTok",
+    tiktokLinked: "TikTok lié",
+    unlinking: "Déliaison…",
+    unlink: "🔗 Délier ce compte TikTok",
+  },
+  en: {
+    nav: {
+      home: "Home",
+      videos: "My videos",
+      schedules: "Schedules",
+      profiles: "My AI profiles",
+      settings: "Settings",
+      pricing: "Pricing",
+      help: "Need help?",
+    },
+    unlinkError: "Something went wrong, try again.",
+    locked: "Available on the Pro and Business plans. Upgrade your plan to use it.",
+    goPro: "Go",
+    goProSub: "More videos, more views.",
+    discover: "Learn more →",
+    linkTiktok: "🎵 Link TikTok",
+    tiktokLinked: "TikTok linked",
+    unlinking: "Unlinking…",
+    unlink: "🔗 Unlink this TikTok account",
+  },
+};
 
 export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvatarUrl }: SidebarProps) {
   const pathname = usePathname();
+  const t = T[useLang().lang];
   const { plan, loading: planLoading } = useSubscription();
   const [unlinking, setUnlinking] = useState(false);
   const [unlinkError, setUnlinkError] = useState<string | null>(null);
@@ -50,7 +95,7 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
       if (!res.ok) throw new Error();
       window.location.reload();
     } catch {
-      setUnlinkError("Erreur, réessaie.");
+      setUnlinkError(t.unlinkError);
       setUnlinking(false);
     }
   }
@@ -96,7 +141,7 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
               }`}
             >
               <item.icon className="h-4 w-4 flex-shrink-0" />
-              <span className="flex-1">{item.label}</span>
+              <span className="flex-1">{t.nav[item.key]}</span>
               {locked && (
                 <div className="group/lock relative ml-auto flex-shrink-0">
                   <span className="text-xs opacity-50">🔒</span>
@@ -105,7 +150,7 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
                       className="rounded-lg border px-3 py-2 text-xs text-white shadow-xl"
                       style={{ background: "#1a1a1a", borderColor: "rgba(255,0,80,0.3)" }}
                     >
-                      Fonctionnalité réservée aux plans Pro et Business. Mettez à niveau votre forfait.
+                      {t.locked}
                     </div>
                   </div>
                 </div>
@@ -129,13 +174,13 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
                 className="mx-auto mb-2 animate-float"
               />
               <p className="text-center text-sm font-bold text-ink-primary">
-                Passe en <span className="text-accent">PRO</span>
+                {t.goPro} <span className="text-accent">PRO</span>
               </p>
               <p className="mt-0.5 text-center text-xs text-ink-muted">
-                Plus de vidéos, plus de vues.
+                {t.goProSub}
               </p>
               <Link href="/#pricing" className="btn-glow mt-3 block w-full rounded-xl bg-accent px-3 py-2 text-center text-xs font-bold text-white transition-opacity hover:opacity-90">
-                Découvrir →
+                {t.discover}
               </Link>
             </div>
           </div>
@@ -149,7 +194,7 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
             href="/api/tiktok/auth"
             className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-accent/20 bg-accent/10 px-3 py-2 text-xs font-semibold text-accent transition-all hover:bg-accent/20"
           >
-            🎵 Lier TikTok
+            {t.linkTiktok}
           </Link>
         ) : (
           <div className="relative" ref={dropdownRef}>
@@ -169,7 +214,7 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
                 />
               )}
               <span className="flex-1 truncate text-left text-xs font-semibold text-brand-teal">
-                ✓ {tiktokDisplayName || "TikTok lié"}
+                ✓ {tiktokDisplayName || t.tiktokLinked}
               </span>
               <ChevronUp
                 className={`h-3 w-3 flex-shrink-0 text-brand-teal transition-transform ${dropdownOpen ? "" : "rotate-180"}`}
@@ -179,14 +224,14 @@ export default function Sidebar({ tiktokConnected, tiktokDisplayName, tiktokAvat
             {dropdownOpen && (
               <div className="absolute bottom-full left-0 right-0 mb-2 rounded-2xl border border-[#1e1e1e] bg-[#141414] p-3 shadow-xl">
                 <p className="mb-2 truncate text-xs text-ink-faint">
-                  {tiktokDisplayName || "TikTok lié"}
+                  {tiktokDisplayName || t.tiktokLinked}
                 </p>
                 <button
                   onClick={handleUnlink}
                   disabled={unlinking}
                   className="w-full rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-400 transition-colors hover:bg-red-500/20 disabled:opacity-50"
                 >
-                  {unlinking ? "Déliaison…" : "🔗 Délier ce compte TikTok"}
+                  {unlinking ? t.unlinking : t.unlink}
                 </button>
                 {unlinkError && (
                   <p className="mt-2 text-center text-xs text-red-400">{unlinkError}</p>
