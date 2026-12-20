@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PLAN_LIMITS, PlanType } from "@/lib/plans";
+import { tr } from "@/lib/i18n-server";
 
 
 export async function GET() {
@@ -42,7 +43,7 @@ export async function POST(request: NextRequest) {
 
   if (!limits.creativeProfile) {
     return NextResponse.json(
-      { error: "Profils créatifs réservés aux plans Pro et Business.", code: "PLAN_UPGRADE" },
+      { error: await tr("Profils créatifs réservés aux plans Pro et Business.", "Creative profiles are available on the Pro and Business plans only."), code: "PLAN_UPGRADE" },
       { status: 403 },
     );
   }
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
   const count = await prisma.creativeProfile.count({ where: { userId: user.id } });
   if (count >= limits.maxProfiles) {
     return NextResponse.json(
-      { error: `Limite de ${limits.maxProfiles} profils atteinte.`, code: "LIMIT_REACHED" },
+      { error: await tr(`Limite de ${limits.maxProfiles} profils atteinte.`, `Limit of ${limits.maxProfiles} profiles reached.`), code: "LIMIT_REACHED" },
       { status: 403 },
     );
   }
@@ -64,11 +65,11 @@ export async function POST(request: NextRequest) {
   const language: string = body.language || "fr";
 
   if (!description) {
-    return NextResponse.json({ error: "La description est requise." }, { status: 400 });
+    return NextResponse.json({ error: await tr("La description est requise.", "A description is required.") }, { status: 400 });
   }
 
   if (avatarUrl && avatarUrl.length > 960_000) {
-    return NextResponse.json({ error: "Avatar trop lourd (max 700KB)." }, { status: 400 });
+    return NextResponse.json({ error: await tr("Avatar trop lourd (max 700KB).", "Avatar too large (max 700KB).") }, { status: 400 });
   }
 
   const profile = await prisma.creativeProfile.create({

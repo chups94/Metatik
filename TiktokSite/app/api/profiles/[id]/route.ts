@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { tr } from "@/lib/i18n-server";
 
 
 async function getOwnedProfile(id: string, clerkUserId: string) {
@@ -40,11 +41,11 @@ export async function PUT(
   const { name, description, avatarUrl, style, tone, language } = body;
 
   if (description !== undefined && !String(description).trim()) {
-    return NextResponse.json({ error: "La description ne peut pas être vide." }, { status: 400 });
+    return NextResponse.json({ error: await tr("La description ne peut pas être vide.", "The description can't be empty.") }, { status: 400 });
   }
 
   if (avatarUrl !== undefined && avatarUrl !== null && avatarUrl.length > 960_000) {
-    return NextResponse.json({ error: "Avatar trop lourd (max 700KB)." }, { status: 400 });
+    return NextResponse.json({ error: await tr("Avatar trop lourd (max 700KB).", "Avatar too large (max 700KB).") }, { status: 400 });
   }
 
   const updated = await prisma.creativeProfile.update({

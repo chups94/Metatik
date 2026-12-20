@@ -2,6 +2,58 @@
 
 import { useRef, useState } from "react";
 import { Pencil, Trash2, Plus, X } from "lucide-react";
+import { useLang } from "@/components/language-provider";
+
+const T = {
+  fr: {
+    defaultName: "Mon profil",
+    tooBig: "Image trop lourde (max 700KB).",
+    descRequired: "La description est requise.",
+    error: "Erreur",
+    networkError: "Erreur réseau.",
+    newProfile: "Nouveau profil",
+    editProfile: "Modifier le profil",
+    changeAvatar: "Changer l'avatar",
+    addAvatar: "Ajouter un avatar",
+    remove: "Supprimer",
+    name: "Nom du profil",
+    descLabel: "Décris ton personnage / univers / style visuel",
+    descPlaceholder: "Ex: Un chat roux astronaute dans un univers cartoon coloré, toujours en train de flotter dans l'espace",
+    saving: "Sauvegarde…",
+    create: "Créer",
+    save: "Sauvegarder",
+    cancel: "Annuler",
+    confirmDelete: "Supprimer ce profil ?",
+    profiles: "profils",
+    emptyTitle: "Crée ton premier profil créatif",
+    emptySub: "Décris ton univers pour que l'IA personnalise tes vidéos",
+    edit: "Modifier",
+  },
+  en: {
+    defaultName: "My profile",
+    tooBig: "Image too large (max 700KB).",
+    descRequired: "A description is required.",
+    error: "Error",
+    networkError: "Network error.",
+    newProfile: "New profile",
+    editProfile: "Edit profile",
+    changeAvatar: "Change avatar",
+    addAvatar: "Add an avatar",
+    remove: "Remove",
+    name: "Profile name",
+    descLabel: "Describe your character / universe / visual style",
+    descPlaceholder: "E.g. A ginger astronaut cat in a colourful cartoon world, always floating in space",
+    saving: "Saving…",
+    create: "Create",
+    save: "Save",
+    cancel: "Cancel",
+    confirmDelete: "Delete this profile?",
+    profiles: "profiles",
+    emptyTitle: "Create your first creative profile",
+    emptySub: "Describe your universe so the AI can personalize your videos",
+    edit: "Edit",
+  },
+};
 
 type Profile = {
   id: string;
@@ -72,7 +124,8 @@ function ProfileModal({
   onClose: () => void;
   onSaved: (p: Profile) => void;
 }) {
-  const [name, setName] = useState(profile?.name ?? "Mon profil");
+  const t = T[useLang().lang];
+  const [name, setName] = useState(profile?.name ?? t.defaultName);
   const [description, setDescription] = useState(profile?.description ?? "");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(profile?.avatarUrl ?? null);
   const [saving, setSaving] = useState(false);
@@ -83,7 +136,7 @@ function ProfileModal({
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 700_000) {
-      setError("Image trop lourde (max 700KB).");
+      setError(t.tooBig);
       return;
     }
     const reader = new FileReader();
@@ -94,7 +147,7 @@ function ProfileModal({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!description.trim()) {
-      setError("La description est requise.");
+      setError(t.descRequired);
       return;
     }
     setSaving(true);
@@ -109,12 +162,12 @@ function ProfileModal({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Erreur");
+        setError(data.error ?? t.error);
         return;
       }
       onSaved(data.profile);
     } catch {
-      setError("Erreur réseau.");
+      setError(t.networkError);
     } finally {
       setSaving(false);
     }
@@ -128,7 +181,7 @@ function ProfileModal({
       <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-ink-primary">
-            {mode === "create" ? "Nouveau profil" : "Modifier le profil"}
+            {mode === "create" ? t.newProfile : t.editProfile}
           </h2>
           <button
             onClick={onClose}
@@ -148,7 +201,7 @@ function ProfileModal({
                 onClick={() => fileRef.current?.click()}
                 className="rounded-xl border border-border px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink-primary"
               >
-                {avatarUrl ? "Changer l'avatar" : "Ajouter un avatar"}
+                {avatarUrl ? t.changeAvatar : t.addAvatar}
               </button>
               {avatarUrl && (
                 <button
@@ -156,7 +209,7 @@ function ProfileModal({
                   onClick={() => setAvatarUrl(null)}
                   className="ml-2 text-xs text-red-400 hover:text-red-300"
                 >
-                  Supprimer
+                  {t.remove}
                 </button>
               )}
               <p className="mt-0.5 text-xs text-ink-faint">JPG/PNG max 700KB</p>
@@ -173,13 +226,13 @@ function ProfileModal({
           {/* Name */}
           <div>
             <label className="mb-1 block text-xs font-semibold text-ink-muted">
-              Nom du profil
+              {t.name}
             </label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={50}
-              placeholder="Mon profil"
+              placeholder={t.defaultName}
               className="w-full rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm text-ink-primary outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/20"
             />
           </div>
@@ -187,12 +240,12 @@ function ProfileModal({
           {/* Description */}
           <div>
             <label className="mb-1 block text-xs font-semibold text-ink-muted">
-              Décris ton personnage / univers / style visuel
+              {t.descLabel}
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Ex: Un chat roux astronaute dans un univers cartoon coloré, toujours en train de flotter dans l'espace"
+              placeholder={t.descPlaceholder}
               maxLength={500}
               rows={4}
               className="w-full resize-none rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm text-ink-primary placeholder:text-ink-faint outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/20"
@@ -212,7 +265,7 @@ function ProfileModal({
               disabled={saving}
               className="btn-shadow flex-1 rounded-xl bg-accent py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
             >
-              {saving ? "Sauvegarde…" : mode === "create" ? "Créer" : "Sauvegarder"}
+              {saving ? t.saving : mode === "create" ? t.create : t.save}
             </button>
             <button
               type="button"
@@ -220,7 +273,7 @@ function ProfileModal({
               disabled={saving}
               className="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink-primary disabled:opacity-50"
             >
-              Annuler
+              {t.cancel}
             </button>
           </div>
         </form>
@@ -237,6 +290,7 @@ export default function ProfilesManager({
   const [profiles, setProfiles] = useState<Profile[]>(initialProfiles);
   const [modal, setModal] = useState<ModalState>({ mode: "closed" });
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const t = T[useLang().lang];
 
   function handleSaved(saved: Profile) {
     setProfiles((prev) => {
@@ -252,7 +306,7 @@ export default function ProfilesManager({
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Supprimer ce profil ?")) return;
+    if (!confirm(t.confirmDelete)) return;
     setDeletingId(id);
     try {
       await fetch(`/api/profiles/${id}`, { method: "DELETE" });
@@ -269,7 +323,7 @@ export default function ProfilesManager({
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm text-ink-muted">
           <span className="font-semibold text-ink-primary">{profiles.length}</span>
-          <span className="text-ink-faint">/{MAX_PROFILES} profils</span>
+          <span className="text-ink-faint">/{MAX_PROFILES} {t.profiles}</span>
         </p>
         {canCreate && (
           <button
@@ -277,7 +331,7 @@ export default function ProfilesManager({
             className="btn-shadow flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
           >
             <Plus className="h-3.5 w-3.5" />
-            Nouveau profil
+            {t.newProfile}
           </button>
         )}
       </div>
@@ -290,9 +344,9 @@ export default function ProfilesManager({
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent/10">
             <Plus className="h-5 w-5 text-accent" />
           </div>
-          <p className="text-sm font-semibold text-ink-primary">Crée ton premier profil créatif</p>
+          <p className="text-sm font-semibold text-ink-primary">{t.emptyTitle}</p>
           <p className="mt-1 text-xs text-ink-faint">
-            Décris ton univers pour que l&apos;IA personnalise tes vidéos
+            {t.emptySub}
           </p>
         </div>
       )}
@@ -331,7 +385,7 @@ export default function ProfilesManager({
             className="flex items-center justify-center rounded-2xl border border-dashed border-border p-5 text-xs font-semibold text-ink-muted transition-colors hover:border-accent/40 hover:text-accent"
           >
             <Plus className="mr-2 h-4 w-4" />
-            Nouveau profil
+            {t.newProfile}
           </button>
         )}
       </div>

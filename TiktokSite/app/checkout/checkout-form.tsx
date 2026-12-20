@@ -9,6 +9,30 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 import type { Appearance } from "@stripe/stripe-js";
+import { useLang } from "@/components/language-provider";
+
+const T = {
+  fr: {
+    paymentError: "Erreur de paiement.",
+    processing: "Traitement…",
+    subscribe: "S'abonner →",
+    buy: "Acheter →",
+    initError: "Impossible d'initialiser le paiement.",
+    networkError: "Erreur réseau.",
+    manage: "Gérer mon abonnement →",
+    loadingForm: "Chargement du formulaire de paiement…",
+  },
+  en: {
+    paymentError: "Payment error.",
+    processing: "Processing…",
+    subscribe: "Subscribe →",
+    buy: "Buy →",
+    initError: "Couldn't initialize the payment.",
+    networkError: "Network error.",
+    manage: "Manage my subscription →",
+    loadingForm: "Loading the payment form…",
+  },
+};
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
@@ -39,6 +63,7 @@ function PaymentForm({ mode, returnUrl }: { mode: "subscription" | "pack"; retur
   const elements = useElements();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = T[useLang().lang];
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -49,7 +74,7 @@ function PaymentForm({ mode, returnUrl }: { mode: "subscription" | "pack"; retur
 
     const { error: submitError } = await elements.submit();
     if (submitError) {
-      setError(submitError.message ?? "Erreur de paiement.");
+      setError(submitError.message ?? t.paymentError);
       setLoading(false);
       return;
     }
@@ -64,7 +89,7 @@ function PaymentForm({ mode, returnUrl }: { mode: "subscription" | "pack"; retur
     });
 
     if (confirmError) {
-      setError(confirmError.message ?? "Erreur de paiement.");
+      setError(confirmError.message ?? t.paymentError);
       setLoading(false);
     }
     // On success Stripe redirects — no need to handle here
@@ -91,12 +116,12 @@ function PaymentForm({ mode, returnUrl }: { mode: "subscription" | "pack"; retur
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
             </svg>
-            Traitement…
+            {t.processing}
           </span>
         ) : mode === "subscription" ? (
-          "S'abonner →"
+          t.subscribe
         ) : (
-          "Acheter →"
+          t.buy
         )}
       </button>
     </form>
@@ -106,6 +131,9 @@ function PaymentForm({ mode, returnUrl }: { mode: "subscription" | "pack"; retur
 export default function CheckoutForm({ mode, priceId, billingCycle, plan, email }: Props) {
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [initError, setInitError] = useState<string | null>(null);
+  const [alreadySubscribed, setAlreadySubscribed] = useState(false);
+  const { lang } = useLang();
+  const t = T[lang];
 
   void email; // passed for display in parent
 
@@ -136,10 +164,11 @@ export default function CheckoutForm({ mode, priceId, billingCycle, plan, email 
         if (d.clientSecret) {
           setClientSecret(d.clientSecret);
         } else {
-          setInitError(d.error ?? "Impossible d'initialiser le paiement.");
+          setAlreadySubscribed(d.code === "ALREADY_SUBSCRIBED");
+          setInitError(d.error ?? t.initError);
         }
       })
-      .catch(() => setInitError("Erreur réseau."));
+      .catch(() => setInitError(t.networkError));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -149,9 +178,9 @@ export default function CheckoutForm({ mode, priceId, billingCycle, plan, email 
     return (
       <div className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-400">
         {initError}
-        {initError.includes("abonnement actif") && (
+        {alreadySubscribed && (
           <a href="/dashboard/settings" className="ml-2 font-semibold underline">
-            Gérer mon abonnement →
+            {t.manage}
           </a>
         )}
       </div>
@@ -165,7 +194,7 @@ export default function CheckoutForm({ mode, priceId, billingCycle, plan, email 
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
         </svg>
-        Chargement du formulaire de paiement…
+        {t.loadingForm}
       </div>
     );
   }
@@ -173,7 +202,7 @@ export default function CheckoutForm({ mode, priceId, billingCycle, plan, email 
   return (
     <Elements
       stripe={stripePromise}
-      options={{ clientSecret, appearance, locale: "fr" }}
+      options={{ clientSecret, appearance, locale: lang }}
     >
       <PaymentForm mode={mode} returnUrl={returnUrl} />
     </Elements>

@@ -2,37 +2,36 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import { useLang } from "./language-provider";
 
-const steps = [
-  {
-    emoji: "💡",
-    number: "01",
-    title: "Écris ton idée",
-    description:
-      "Un skit drôle, une scène épique, un showcase produit… Décris ce que tu veux, MetaTik comprend tout.",
+const EMOJIS = ["💡", "⚙️", "🤖", "📈"];
+
+const T = {
+  fr: {
+    steps: [
+      { title: "Écris ton idée", description: "Un skit drôle, une scène épique, un showcase produit… Décris ce que tu veux, MetaTik comprend tout." },
+      { title: "Choisis tes options", description: "Durée, style, ambiance… Personnalise ta vidéo comme tu veux." },
+      { title: "L'IA fait le travail", description: "Notre IA génère une vidéo pro de 8 secondes et la poste automatiquement sur ton TikTok." },
+      { title: "Fais exploser tes vues", description: "Poste régulièrement sans effort. L'algo TikTok récompense la constance. MetaTik gère tout." },
+    ],
+    close: "Fermer",
+    title: "Comment ça marche ?",
+    subtitle: "4 étapes. Zéro effort manuel.",
+    cta: "C'est parti 🚀",
   },
-  {
-    emoji: "⚙️",
-    number: "02",
-    title: "Choisis tes options",
-    description:
-      "Durée, style, ambiance… Personnalise ta vidéo comme tu veux.",
+  en: {
+    steps: [
+      { title: "Write your idea", description: "A funny skit, an epic scene, a product showcase… Describe what you want, MetaTik gets it." },
+      { title: "Pick your options", description: "Length, style, mood… Customize your video however you like." },
+      { title: "AI does the work", description: "Our AI generates a pro 8-second video and posts it to your TikTok automatically." },
+      { title: "Blow up your views", description: "Post consistently with zero effort. The TikTok algorithm rewards consistency. MetaTik handles it all." },
+    ],
+    close: "Close",
+    title: "How does it work?",
+    subtitle: "4 steps. Zero manual effort.",
+    cta: "Let's go 🚀",
   },
-  {
-    emoji: "🤖",
-    number: "03",
-    title: "L'IA fait le travail",
-    description:
-      "Notre IA génère une vidéo pro de 8 secondes et la poste automatiquement sur ton TikTok.",
-  },
-  {
-    emoji: "📈",
-    number: "04",
-    title: "Fais exploser tes vues",
-    description:
-      "Poste régulièrement sans effort. L'algo TikTok récompense la constance. MetaTik gère tout.",
-  },
-];
+};
 
 type Props = {
   open: boolean;
@@ -40,6 +39,8 @@ type Props = {
 };
 
 export default function OnboardingModal({ open, onClose }: Props) {
+  const t = T[useLang().lang];
+  const steps = t.steps.map((s, i) => ({ ...s, emoji: EMOJIS[i], number: `0${i + 1}` }));
   return (
     <AnimatePresence>
       {open && (
@@ -65,7 +66,7 @@ export default function OnboardingModal({ open, onClose }: Props) {
             <button
               onClick={onClose}
               className="absolute right-4 top-4 rounded-lg p-1 text-ink-muted transition-colors hover:text-ink-primary"
-              aria-label="Fermer"
+              aria-label={t.close}
             >
               <X className="h-5 w-5" />
             </button>
@@ -73,10 +74,10 @@ export default function OnboardingModal({ open, onClose }: Props) {
             {/* Header */}
             <div className="mb-6">
               <h2 className="font-display text-2xl font-bold text-ink-primary">
-                Comment ça marche ?
+                {t.title}
               </h2>
               <p className="mt-1 text-sm text-ink-muted">
-                4 étapes. Zéro effort manuel.
+                {t.subtitle}
               </p>
             </div>
 
@@ -114,7 +115,7 @@ export default function OnboardingModal({ open, onClose }: Props) {
               onClick={onClose}
               className="btn-shadow mt-6 w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
             >
-              C&apos;est parti 🚀
+              {t.cta}
             </motion.button>
           </motion.div>
         </motion.div>

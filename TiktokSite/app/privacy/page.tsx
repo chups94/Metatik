@@ -1,53 +1,10 @@
 import Link from "next/link";
+import { DataBlock, Section, Ul } from "@/components/legal";
+import { getLang } from "@/lib/i18n-server";
+import PrivacyEn from "./privacy-en";
 import { Shield, AlertCircle } from "lucide-react";
 
-function Section({
-  num,
-  title,
-  children,
-}: {
-  num: number;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="scroll-mt-8">
-      <div className="mb-3 flex items-center gap-3">
-        <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-[#FF0050]/10 text-xs font-bold text-[#FF0050]">
-          {num}
-        </span>
-        <h2 className="text-base font-bold text-white">{title}</h2>
-      </div>
-      <div className="space-y-2 pl-10 text-sm leading-relaxed text-white/65">
-        {children}
-      </div>
-    </section>
-  );
-}
-
-function Ul({ items }: { items: string[] }) {
-  return (
-    <ul className="space-y-1.5">
-      {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-2.5">
-          <span className="mt-[7px] h-1 w-1 flex-shrink-0 rounded-full bg-[#FF0050]/70" />
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function DataBlock({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/40">{title}</p>
-      <Ul items={items} />
-    </div>
-  );
-}
-
-export default function PrivacyPage() {
+function PrivacyFr() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] px-4 py-12 text-white">
       <div className="mx-auto max-w-[900px] space-y-10">
@@ -357,7 +314,7 @@ export default function PrivacyPage() {
             <p>
               MetaTik peut utiliser des cookies ou technologies similaires nécessaires au
               fonctionnement du service, à l&apos;authentification, à la sécurité ou à la mesure
-              technique d&apos;audience.
+              technique d&apos;audience. Un cookie mémorise aussi la langue que vous choisissez.
             </p>
             <p>
               Si des cookies non essentiels sont ajoutés ultérieurement, notamment publicitaires
@@ -430,4 +387,8 @@ export default function PrivacyPage() {
       </div>
     </div>
   );
+}
+
+export default async function PrivacyPage() {
+  return (await getLang()) === "en" ? <PrivacyEn /> : <PrivacyFr />;
 }

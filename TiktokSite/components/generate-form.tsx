@@ -5,6 +5,64 @@ import { Loader2, WandSparkles, ChevronDown, ChevronUp, UserCircle, X } from "lu
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useLang } from "./language-provider";
+
+const T = {
+  fr: {
+    genericError: "Une erreur est survenue.",
+    networkError: "Erreur réseau. Réessaie dans quelques instants.",
+    conceptLabel: "Décris ta vidéo TikTok",
+    conceptPlaceholder: "Décris ta vidéo... Un chat qui danse, un burger en gros plan, un skit drôle...",
+    importProfile: "Importer un profil IA",
+    proOnly: "Fonctionnalité réservée aux plans Pro et Business.",
+    noProfile: "Aucun profil.",
+    createOne: "En créer un",
+    advanced: "⚙️ Options avancées",
+    duration: "Durée",
+    hashtags: "Hashtags personnalisés",
+    hashtagsPlaceholder: "#MonHashtag #Viral #FYP",
+    preview: "👁️ Prévisualiser avant de poster",
+    previewSub: "Vérifiez votre vidéo avant qu'elle soit publiée sur TikTok",
+    generating: "Génération en cours…",
+    submit: "Générer & Poster",
+    loadingHint: "✨ L'IA génère ta vidéo, ça prend quelques minutes…",
+    successPreviewA: "🎬 Vidéo en cours de génération ! Retrouve-la dans ton ",
+    successPreviewLink: "tableau de bord",
+    successPreviewB: " pour la valider.",
+    successAuto: "🎉 Vidéo en cours de génération ! Elle sera publiée sur ton TikTok dans quelques minutes.",
+    noTiktok: "Ton compte TikTok n'est pas lié.",
+    connectHere: "Connecte-le ici",
+    notSignedIn: "Connecte-toi pour générer une vidéo.",
+    signIn: "Se connecter",
+  },
+  en: {
+    genericError: "Something went wrong.",
+    networkError: "Network error. Please try again in a moment.",
+    conceptLabel: "Describe your TikTok video",
+    conceptPlaceholder: "Describe your video... A dancing cat, a burger close-up, a funny skit...",
+    importProfile: "Import an AI profile",
+    proOnly: "Available on the Pro and Business plans only.",
+    noProfile: "No profile yet.",
+    createOne: "Create one",
+    advanced: "⚙️ Advanced options",
+    duration: "Length",
+    hashtags: "Custom hashtags",
+    hashtagsPlaceholder: "#MyHashtag #Viral #FYP",
+    preview: "👁️ Preview before posting",
+    previewSub: "Check your video before it goes live on TikTok",
+    generating: "Generating…",
+    submit: "Generate & Post",
+    loadingHint: "✨ AI is generating your video, it takes a few minutes…",
+    successPreviewA: "🎬 Your video is being generated! Find it in your ",
+    successPreviewLink: "dashboard",
+    successPreviewB: " to approve it.",
+    successAuto: "🎉 Your video is being generated! It will be posted to your TikTok in a few minutes.",
+    noTiktok: "Your TikTok account isn't linked.",
+    connectHere: "Connect it here",
+    notSignedIn: "Sign in to generate a video.",
+    signIn: "Sign in",
+  },
+};
 
 type ProfileOption = {
   id: string;
@@ -34,6 +92,8 @@ function getInitials(name: string): string {
 export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
   const { plan } = useSubscription();
   const isFree = plan === "free";
+  const { lang } = useLang();
+  const t = T[lang];
   const [concept, setConcept] = useState("");
   const [status, setStatus] = useState<SubmitState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -103,7 +163,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
           duration: Number(duration),
           style: null,
           tone: null,
-          language: "fr",
+          language: lang,
           customHashtags,
           previewMode: isFree ? false : previewMode,
           creativeProfileId: selectedProfile?.id ?? null,
@@ -117,7 +177,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
           setStatus("no_tiktok");
         } else {
           setStatus("error");
-          setErrorMessage(data.error ?? "Une erreur est survenue.");
+          setErrorMessage(data.error ?? t.genericError);
         }
         return;
       }
@@ -126,7 +186,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
       setConcept("");
     } catch {
       setStatus("error");
-      setErrorMessage("Erreur réseau. Réessaie dans quelques instants.");
+      setErrorMessage(t.networkError);
     }
   };
 
@@ -136,7 +196,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
   return (
     <form onSubmit={onSubmit} className="w-full space-y-3">
       <label htmlFor="concept" className="sr-only">
-        Décris ta vidéo TikTok
+        {t.conceptLabel}
       </label>
 
       <input
@@ -144,7 +204,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
         name="concept"
         value={concept}
         onChange={(e) => setConcept(e.target.value)}
-        placeholder="Décris ta vidéo... Un chat qui danse, un burger en gros plan, un skit drôle..."
+        placeholder={t.conceptPlaceholder}
         disabled={status === "loading"}
         className="w-full rounded-xl border border-border bg-surface-2 px-4 py-4 text-sm text-ink-primary placeholder:text-ink-faint outline-none transition focus:border-accent/50 focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
       />
@@ -179,13 +239,13 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
               className={`flex w-full items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink-primary ${isFree ? "cursor-not-allowed opacity-50" : ""}`}
             >
               <UserCircle className="h-3.5 w-3.5 flex-shrink-0" />
-              <span className="flex-1 text-left">Importer un profil IA</span>
+              <span className="flex-1 text-left">{t.importProfile}</span>
               {isFree && <span className="text-xs opacity-60">🔒</span>}
             </button>
             {isFree && (
               <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1 w-56 -translate-x-1/2 opacity-0 invisible transition-all duration-150 group-hover/profile:opacity-100 group-hover/profile:visible">
                 <div className="rounded-lg border px-3 py-2 text-xs text-white shadow-xl" style={{ background: "#1a1a1a", borderColor: "rgba(255,0,80,0.3)" }}>
-                  Fonctionnalité réservée aux plans Pro et Business.
+                  {t.proOnly}
                 </div>
               </div>
             )}
@@ -196,9 +256,9 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
           <div className="absolute left-0 right-0 top-full z-40 mt-1 rounded-2xl border border-border bg-surface p-2 shadow-xl">
             {profiles.length === 0 ? (
               <div className="px-3 py-3 text-center text-xs text-ink-faint">
-                Aucun profil.{" "}
+                {t.noProfile}{" "}
                 <Link href="/profile" className="text-accent underline">
-                  En créer un
+                  {t.createOne}
                 </Link>
               </div>
             ) : (
@@ -234,14 +294,14 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
         onClick={() => setShowOptions((v) => !v)}
         className="flex w-full items-center justify-between rounded-xl border border-border px-4 py-2.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink-primary"
       >
-        <span>⚙️ Options avancées</span>
+        <span>{t.advanced}</span>
         {showOptions ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
       </button>
 
       {showOptions && (
         <div className="rounded-xl border border-border bg-surface-2 p-4 space-y-3">
           <div>
-            <label className="mb-1 block text-xs text-ink-faint">Durée</label>
+            <label className="mb-1 block text-xs text-ink-faint">{t.duration}</label>
             <select value={duration} onChange={(e) => setDuration(e.target.value)} className={selectClass}>
               <option value="4">4s</option>
               <option value="6">6s</option>
@@ -250,12 +310,12 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-ink-faint">Hashtags personnalisés</label>
+            <label className="mb-1 block text-xs text-ink-faint">{t.hashtags}</label>
             <input
               type="text"
               value={hashtags}
               onChange={(e) => setHashtags(e.target.value)}
-              placeholder="#MonHashtag #Viral #FYP"
+              placeholder={t.hashtagsPlaceholder}
               className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink-primary placeholder:text-ink-faint outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20"
             />
           </div>
@@ -266,7 +326,7 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
       <div className={`flex items-center justify-between rounded-xl border border-border px-4 py-3 ${isFree ? "opacity-40" : "cursor-pointer"}`}>
         <div>
           <span className="text-xs font-semibold text-ink-primary">
-            👁️ Prévisualiser avant de poster
+            {t.preview}
             {isFree && (
               <span className="group/prev relative ml-1.5 inline-block align-middle">
                 🔒
@@ -275,13 +335,13 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
                     className="block rounded-lg border px-3 py-2 text-xs font-normal text-white shadow-xl"
                     style={{ background: "#1a1a1a", borderColor: "rgba(255,0,80,0.3)" }}
                   >
-                    Fonctionnalité réservée aux plans Pro et Business.
+                    {t.proOnly}
                   </span>
                 </span>
               </span>
             )}
           </span>
-          <p className="mt-0.5 text-xs text-ink-faint">Vérifiez votre vidéo avant qu&apos;elle soit publiée sur TikTok</p>
+          <p className="mt-0.5 text-xs text-ink-faint">{t.previewSub}</p>
         </div>
         <button
           type="button"
@@ -307,12 +367,12 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
         {status === "loading" ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Génération en cours…
+            {t.generating}
           </>
         ) : (
           <>
             <WandSparkles className="h-4 w-4" />
-            Générer &amp; Poster
+            {t.submit}
           </>
         )}
       </motion.button>
@@ -320,29 +380,29 @@ export default function GenerateForm({ tiktokConnected, isSignedIn }: Props) {
       <div className="min-h-8 text-sm">
         {status === "loading" && (
           <p className="text-center text-xs text-ink-muted">
-            ✨ L&apos;IA génère ta vidéo, ça prend quelques minutes…
+            {t.loadingHint}
           </p>
         )}
         {status === "success" && (
           <p className="rounded-xl border border-brand-teal/25 bg-brand-teal/10 px-4 py-2.5 text-brand-teal">
             {previewMode
-              ? <>🎬 Vidéo en cours de génération ! Retrouve-la dans ton <Link href="/dashboard" className="font-semibold underline">tableau de bord</Link> pour la valider.</>
-              : "🎉 Vidéo en cours de génération ! Elle sera publiée sur ton TikTok dans quelques minutes."}
+              ? <>{t.successPreviewA}<Link href="/dashboard" className="font-semibold underline">{t.successPreviewLink}</Link>{t.successPreviewB}</>
+              : t.successAuto}
           </p>
         )}
         {status === "no_tiktok" && (
           <p className="rounded-xl border border-brand-pink/25 bg-brand-pink/10 px-4 py-2.5 text-brand-pink">
-            Ton compte TikTok n&apos;est pas lié.{" "}
+            {t.noTiktok}{" "}
             <Link href="/api/tiktok/auth" className="font-semibold underline">
-              Connecte-le ici
+              {t.connectHere}
             </Link>
           </p>
         )}
         {status === "not_signed_in" && (
           <p className="rounded-xl border border-accent/25 bg-accent/10 px-4 py-2.5 text-accent-light">
-            Connecte-toi pour générer une vidéo.{" "}
+            {t.notSignedIn}{" "}
             <Link href="/sign-in" className="font-semibold underline">
-              Se connecter
+              {t.signIn}
             </Link>
           </p>
         )}

@@ -9,22 +9,187 @@ import { useEffect, useState } from "react";
 import GenerateForm from "./generate-form";
 import OnboardingModal from "./onboarding-modal";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useLang } from "./language-provider";
 
-const howItWorksSteps = [
-  { num: 1, label: "Décris ton idée", desc: "Un chat qui danse, un burger géant..." },
-  { num: 2, label: "L'IA crée ta vidéo", desc: "Script, voix, visuels... tout est généré." },
-  { num: 3, label: "Publication auto", desc: "Ta vidéo est publiée sur TikTok, sans toi." },
-  { num: 4, label: "Les vues arrivent", desc: "Plus de vues, plus d'engagement." },
-];
+const STATUS_COLORS: Record<string, string> = {
+  pending: "text-ink-faint",
+  generating: "text-blue-400",
+  ready_to_review: "text-amber-400",
+  publishing: "text-blue-400",
+  posted: "text-brand-teal",
+  error: "text-red-400",
+  cancelled: "text-ink-faint",
+};
 
-const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  pending: { label: "En file", color: "text-ink-faint" },
-  generating: { label: "🔄 En cours", color: "text-blue-400" },
-  ready_to_review: { label: "👁️ À valider", color: "text-amber-400" },
-  publishing: { label: "📤 Publication", color: "text-blue-400" },
-  posted: { label: "✅ Publié", color: "text-brand-teal" },
-  error: { label: "❌ Erreur", color: "text-red-400" },
-  cancelled: { label: "🚫 Annulé", color: "text-ink-faint" },
+const T = {
+  fr: {
+    steps: [
+      { num: 1, label: "Décris ton idée", desc: "Un chat qui danse, un burger géant..." },
+      { num: 2, label: "L'IA crée ta vidéo", desc: "Script, voix, visuels... tout est généré." },
+      { num: 3, label: "Publication auto", desc: "Ta vidéo est publiée sur TikTok, sans toi." },
+      { num: 4, label: "Les vues arrivent", desc: "Plus de vues, plus d'engagement." },
+    ],
+    status: {
+      pending: "En file",
+      generating: "🔄 En cours",
+      ready_to_review: "👁️ À valider",
+      publishing: "📤 Publication",
+      posted: "✅ Publié",
+      error: "❌ Erreur",
+      cancelled: "🚫 Annulé",
+    } as Record<string, string>,
+    alreadyLinkedTitle: "⚠️ Compte TikTok déjà utilisé",
+    alreadyLinkedBody: "Ce compte TikTok est déjà lié à un autre compte MetaTik. Utilise un autre compte TikTok ou contacte le support.",
+    errorTitle: "❌ Erreur de connexion TikTok",
+    errorBody: "La connexion à TikTok a échoué. Réessaie ou contacte le support si le problème persiste.",
+    successTitle: "🎵 TikTok connecté avec succès !",
+    close: "Fermer",
+    badge: "⚡ IA à TikTok",
+    heroLine1: "L'IA CRÉE.",
+    heroLine3: "PUBLIE",
+    heroSub: "Décris ton idée, l'IA crée la vidéo parfaite et la poste automatiquement sur TikTok.",
+    ctaStart: "Commencer gratuitement ✦",
+    ctaVideos: "Voir mes vidéos →",
+    perk1: "✓ Gratuit pour commencer",
+    perk2: "✓ Aucune CB requise",
+    perk3: "✓ Publié en 3 minutes",
+    robotAlt: "Robot MetaTik",
+    statViews: "🔥 +12M vues générées",
+    statSpeed: "⚡ Vidéo en 3 min",
+    howA: "Comment",
+    howB: " ça marche ?",
+    myVideos: "✨ Mes vidéos",
+    allVideos: "Voir toutes mes vidéos →",
+    dateLocale: "fr-FR",
+    pricingA: "Tarifs ",
+    pricingB: "simples",
+    pricingC: ", sans surprise.",
+    pricingSub: "Commence gratuitement, scale quand tu es prêt.",
+    monthly: "Mensuel",
+    annual: "Annuel",
+    twoMonths: "2 mois offerts",
+    forever: "pour toujours",
+    perMonth: "par mois",
+    billedYear: (p: string) => `Facturé ${p}/an`,
+    videosMonth: (n: number) => `${n} vidéos / mois`,
+    maxDuration: (s: number) => `Durée max : ${s} secondes`,
+    autoPost: "Publication automatique TikTok",
+    generatorAccess: "Accès au générateur IA",
+    customHashtags: "Hashtags personnalisés",
+    previewMode: "Mode preview avant publication",
+    autoSchedule: "Planification automatique",
+    creativeProfile: "Profil créatif IA",
+    currentPlan: "Forfait actuel",
+    lowerPlan: "Forfait inférieur",
+    startFree: "Commencer gratuitement",
+    popular: "Populaire",
+    allFree: "Tout ce qui est dans Free",
+    proSchedule: "Planification automatique (3 schedules)",
+    proProfile: "Profil créatif IA (mémoire)",
+    emailSupport: "Support email",
+    choosePro: "Choisir Pro",
+    allPro: "Tout ce qui est dans Pro",
+    unlimitedSchedule: "Planification illimitée",
+    multiAccounts: "Multi-comptes TikTok (jusqu'à 3)",
+    prioritySupport: "Support prioritaire",
+    upgradeBusiness: "Passer à Business",
+    chooseBusiness: "Choisir Business",
+    packsDivider: "Ou achète des vidéos à l'unité",
+    nVideos: (n: number) => `${n} vidéos`,
+    perVideo: (p: string) => `${p} / vidéo`,
+    buy: "Acheter",
+    mostPopular: "Le + populaire",
+    bestPrice: "Meilleur prix",
+    finalTitle: "Prêt à automatiser ton TikTok ?",
+    finalSub: "Rejoins des créateurs qui postent sans effort, chaque jour.",
+    finalCta: "Créer ma première vidéo",
+    terms: "Conditions",
+    privacy: "Confidentialité",
+  },
+  en: {
+    steps: [
+      { num: 1, label: "Describe your idea", desc: "A dancing cat, a giant burger..." },
+      { num: 2, label: "AI creates your video", desc: "Script, voice, visuals... everything is generated." },
+      { num: 3, label: "Auto posting", desc: "Your video goes live on TikTok, without you." },
+      { num: 4, label: "The views roll in", desc: "More views, more engagement." },
+    ],
+    status: {
+      pending: "Queued",
+      generating: "🔄 In progress",
+      ready_to_review: "👁️ To review",
+      publishing: "📤 Posting",
+      posted: "✅ Posted",
+      error: "❌ Error",
+      cancelled: "🚫 Cancelled",
+    } as Record<string, string>,
+    alreadyLinkedTitle: "⚠️ TikTok account already in use",
+    alreadyLinkedBody: "This TikTok account is already linked to another MetaTik account. Use a different TikTok account or contact support.",
+    errorTitle: "❌ TikTok connection error",
+    errorBody: "Connecting to TikTok failed. Try again or contact support if the problem persists.",
+    successTitle: "🎵 TikTok connected successfully!",
+    close: "Close",
+    badge: "⚡ AI to TikTok",
+    heroLine1: "AI CREATES.",
+    heroLine3: "POSTS",
+    heroSub: "Describe your idea, AI creates the perfect video and posts it to TikTok automatically.",
+    ctaStart: "Get started for free ✦",
+    ctaVideos: "See my videos →",
+    perk1: "✓ Free to start",
+    perk2: "✓ No credit card required",
+    perk3: "✓ Posted in 3 minutes",
+    robotAlt: "MetaTik robot",
+    statViews: "🔥 12M+ views generated",
+    statSpeed: "⚡ Video in 3 min",
+    howA: "How",
+    howB: " does it work?",
+    myVideos: "✨ My videos",
+    allVideos: "See all my videos →",
+    dateLocale: "en-GB",
+    pricingA: "",
+    pricingB: "Simple",
+    pricingC: " pricing, no surprises.",
+    pricingSub: "Start for free, scale when you're ready.",
+    monthly: "Monthly",
+    annual: "Yearly",
+    twoMonths: "2 months free",
+    forever: "forever",
+    perMonth: "per month",
+    billedYear: (p: string) => `Billed ${p}/year`,
+    videosMonth: (n: number) => `${n} videos / month`,
+    maxDuration: (s: number) => `Max length: ${s} seconds`,
+    autoPost: "Automatic TikTok posting",
+    generatorAccess: "Access to the AI generator",
+    customHashtags: "Custom hashtags",
+    previewMode: "Preview before posting",
+    autoSchedule: "Automatic scheduling",
+    creativeProfile: "AI creative profile",
+    currentPlan: "Current plan",
+    lowerPlan: "Lower plan",
+    startFree: "Get started for free",
+    popular: "Popular",
+    allFree: "Everything in Free",
+    proSchedule: "Automatic scheduling (3 schedules)",
+    proProfile: "AI creative profile (memory)",
+    emailSupport: "Email support",
+    choosePro: "Choose Pro",
+    allPro: "Everything in Pro",
+    unlimitedSchedule: "Unlimited scheduling",
+    multiAccounts: "Multiple TikTok accounts (up to 3)",
+    prioritySupport: "Priority support",
+    upgradeBusiness: "Upgrade to Business",
+    chooseBusiness: "Choose Business",
+    packsDivider: "Or buy videos one at a time",
+    nVideos: (n: number) => `${n} videos`,
+    perVideo: (p: string) => `${p} / video`,
+    buy: "Buy",
+    mostPopular: "Most popular",
+    bestPrice: "Best value",
+    finalTitle: "Ready to automate your TikTok?",
+    finalSub: "Join creators who post effortlessly, every day.",
+    finalCta: "Create my first video",
+    terms: "Terms",
+    privacy: "Privacy",
+  },
 };
 
 const HERO_PARTICLES = [
@@ -61,6 +226,9 @@ export default function LandingPage({
   const [recentVideos, setRecentVideos] = useState<VideoPreview[]>([]);
   const [billingAnnual, setBillingAnnual] = useState(false);
   const { plan: userPlan } = useSubscription();
+  const { lang } = useLang();
+  const t = T[lang];
+  const howItWorksSteps = t.steps;
 
   const DISABLED_BTN = "mt-8 w-full rounded-xl border border-white/10 bg-white/5 py-3 text-sm font-semibold text-white/30 cursor-default";
 
@@ -104,23 +272,23 @@ export default function LandingPage({
       ? {
           border: "border-brand-pink/40",
           bg: "bg-brand-pink/10",
-          title: "⚠️ Compte TikTok déjà utilisé",
+          title: t.alreadyLinkedTitle,
           titleColor: "text-brand-pink",
-          body: "Ce compte TikTok est déjà lié à un autre compte MetaTik. Utilise un autre compte TikTok ou contacte le support.",
+          body: t.alreadyLinkedBody,
         }
       : tiktokStatus === "error"
       ? {
           border: "border-red-500/40",
           bg: "bg-red-500/10",
-          title: "❌ Erreur de connexion TikTok",
+          title: t.errorTitle,
           titleColor: "text-red-400",
-          body: "La connexion à TikTok a échoué. Réessaie ou contacte le support si le problème persiste.",
+          body: t.errorBody,
         }
       : tiktokStatus === "success"
       ? {
           border: "border-brand-teal/40",
           bg: "bg-brand-teal/10",
-          title: "🎵 TikTok connecté avec succès !",
+          title: t.successTitle,
           titleColor: "text-brand-teal",
           body: null,
         }
@@ -140,7 +308,7 @@ export default function LandingPage({
             <button
               onClick={() => setBannerVisible(false)}
               className="absolute right-3 top-3 text-ink-faint transition-colors hover:text-ink-primary"
-              aria-label="Fermer"
+              aria-label={t.close}
             >
               <X className="h-4 w-4" />
             </button>
@@ -180,7 +348,7 @@ export default function LandingPage({
           <div className="w-full min-w-0 text-center md:flex-1 md:text-left">
             {/* Badge */}
             <div className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent animate-pulse_soft">
-              ⚡ IA à TikTok
+              {t.badge}
             </div>
 
             {/* Title */}
@@ -189,16 +357,15 @@ export default function LandingPage({
                 isSignedIn ? "text-4xl md:text-6xl" : "text-5xl md:text-7xl"
               }`}
             >
-              L&apos;IA CRÉE.
+              {t.heroLine1}
               <br />
               META<span className="italic text-accent">TIK</span>
               <br />
-              PUBLIE<span className="text-accent">.</span>
+              {t.heroLine3}<span className="text-accent">.</span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-lg text-ink-muted md:mx-0 md:text-lg">
-              Décris ton idée, l&apos;IA crée la vidéo parfaite et la poste automatiquement sur
-              TikTok.
+              {t.heroSub}
             </p>
 
             <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
@@ -206,23 +373,23 @@ export default function LandingPage({
                 href={ctaHref}
                 className="btn-glow rounded-xl bg-accent px-6 py-3 font-bold text-white transition-all hover:scale-[1.03] hover:opacity-90"
               >
-                Commencer gratuitement ✦
+                {t.ctaStart}
               </Link>
               {isSignedIn && (
                 <Link
                   href="/dashboard"
                   className="rounded-xl border border-white/20 px-6 py-3 font-semibold text-white transition-all hover:bg-white/5"
                 >
-                  Voir mes vidéos →
+                  {t.ctaVideos}
                 </Link>
               )}
             </div>
 
             {!isSignedIn && (
               <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-ink-muted md:justify-start">
-                <span>✓ Gratuit pour commencer</span>
-                <span>✓ Aucune CB requise</span>
-                <span>✓ Publié en 3 minutes</span>
+                <span>{t.perk1}</span>
+                <span>{t.perk2}</span>
+                <span>{t.perk3}</span>
               </div>
             )}
           </div>
@@ -243,7 +410,7 @@ export default function LandingPage({
 
               <Image
                 src="/images/robot-hero.png"
-                alt="Robot MetaTik"
+                alt={t.robotAlt}
                 width={480}
                 height={480}
                 className={`animate-float h-auto w-full object-contain ${
@@ -260,10 +427,10 @@ export default function LandingPage({
               >
                 <div className="animate-fade-in-up rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-sm">
                   <p className="whitespace-nowrap text-xs font-semibold text-ink-primary">
-                    🔥 +12M vues générées
+                    {t.statViews}
                   </p>
                   <p className="mt-0.5 whitespace-nowrap text-xs text-ink-muted">
-                    ⚡ Vidéo en 3 min
+                    {t.statSpeed}
                   </p>
                 </div>
               </div>
@@ -290,7 +457,7 @@ export default function LandingPage({
       <section className="px-8 pb-20 md:px-16">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-10 text-center font-display text-3xl font-bold md:text-4xl">
-            <span className="text-accent">Comment</span> ça marche ?
+            <span className="text-accent">{t.howA}</span>{t.howB}
           </h2>
 
           {/* Desktop: flex with arrows */}
@@ -331,19 +498,19 @@ export default function LandingPage({
         <section className="px-8 pb-16 md:px-16">
           <div className="mx-auto max-w-5xl">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display text-xl font-bold">✨ Mes vidéos</h2>
+              <h2 className="font-display text-xl font-bold">{t.myVideos}</h2>
               <Link
                 href="/dashboard"
                 className="text-sm font-medium text-accent transition-opacity hover:opacity-80"
               >
-                Voir toutes mes vidéos →
+                {t.allVideos}
               </Link>
             </div>
             <div className="flex gap-4 overflow-x-auto pb-2">
               {recentVideos.map((video) => {
-                const s = STATUS_CONFIG[video.status] ?? {
-                  label: video.status,
-                  color: "text-ink-muted",
+                const s = {
+                  label: t.status[video.status] ?? video.status,
+                  color: STATUS_COLORS[video.status] ?? "text-ink-muted",
                 };
                 return (
                   <Link
@@ -354,7 +521,7 @@ export default function LandingPage({
                     <p className="line-clamp-2 text-xs text-ink-primary">{video.prompt}</p>
                     <p className={`mt-2 text-xs font-semibold ${s.color}`}>{s.label}</p>
                     <p className="mt-1 text-xs text-ink-faint">
-                      {new Date(video.createdAt).toLocaleDateString("fr-FR", {
+                      {new Date(video.createdAt).toLocaleDateString(t.dateLocale, {
                         day: "numeric",
                         month: "short",
                       })}
@@ -371,10 +538,10 @@ export default function LandingPage({
       <section id="pricing" className="px-8 pb-20 md:px-16">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-2 text-center font-display text-3xl font-bold md:text-4xl">
-            Tarifs <span className="text-accent">simples</span>, sans surprise.
+            {t.pricingA}<span className="text-accent">{t.pricingB}</span>{t.pricingC}
           </h2>
           <p className="mb-10 text-center text-sm text-ink-muted">
-            Commence gratuitement, scale quand tu es prêt.
+            {t.pricingSub}
           </p>
 
           {/* Toggle */}
@@ -386,7 +553,7 @@ export default function LandingPage({
                   !billingAnnual ? "bg-accent text-white" : "text-ink-muted hover:text-ink-primary"
                 }`}
               >
-                Mensuel
+                {t.monthly}
               </button>
               <button
                 onClick={() => setBillingAnnual(true)}
@@ -394,9 +561,9 @@ export default function LandingPage({
                   billingAnnual ? "bg-accent text-white" : "text-ink-muted hover:text-ink-primary"
                 }`}
               >
-                Annuel
+                {t.annual}
                 <span className="rounded-full bg-brand-teal/20 px-1.5 py-0.5 text-[10px] font-bold text-brand-teal">
-                  2 mois offerts
+                  {t.twoMonths}
                 </span>
               </button>
             </div>
@@ -409,54 +576,54 @@ export default function LandingPage({
               <p className="text-xs font-bold uppercase tracking-widest text-ink-faint">Free</p>
               <div className="mt-4">
                 <span className="font-display text-4xl font-extrabold">0 €</span>
-                <p className="mt-1 text-xs text-ink-faint">pour toujours</p>
+                <p className="mt-1 text-xs text-ink-faint">{t.forever}</p>
               </div>
               <ul className="mt-6 flex-1 space-y-2.5 text-sm">
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>2 vidéos / mois</span>
+                  <span>{t.videosMonth(2)}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Durée max : 4 secondes</span>
+                  <span>{t.maxDuration(4)}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Publication automatique TikTok</span>
+                  <span>{t.autoPost}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Accès au générateur IA</span>
+                  <span>{t.generatorAccess}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Hashtags personnalisés</span>
+                  <span>{t.customHashtags}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-[#444]">✕</span>
-                  <span className="text-ink-faint">Mode preview avant publication</span>
+                  <span className="text-ink-faint">{t.previewMode}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-[#444]">✕</span>
-                  <span className="text-ink-faint">Planification automatique</span>
+                  <span className="text-ink-faint">{t.autoSchedule}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-[#444]">✕</span>
-                  <span className="text-ink-faint">Profil créatif IA</span>
+                  <span className="text-ink-faint">{t.creativeProfile}</span>
                 </li>
               </ul>
               {isSignedIn ? (
                 userPlan === "free" ? (
-                  <button disabled className={DISABLED_BTN}>Forfait actuel</button>
+                  <button disabled className={DISABLED_BTN}>{t.currentPlan}</button>
                 ) : (
-                  <button disabled className={DISABLED_BTN}>Forfait inférieur</button>
+                  <button disabled className={DISABLED_BTN}>{t.lowerPlan}</button>
                 )
               ) : (
                 <Link
                   href="/sign-up"
                   className="mt-8 block w-full rounded-xl border border-white/20 py-3 text-center text-sm font-semibold text-white transition-all hover:bg-white/5"
                 >
-                  Commencer gratuitement
+                  {t.startFree}
                 </Link>
               )}
             </div>
@@ -464,7 +631,7 @@ export default function LandingPage({
             {/* Pro — featured */}
             <div className="relative flex flex-col rounded-2xl border-2 border-accent bg-surface p-6 shadow-[0_0_30px_rgba(255,0,80,0.2)] md:scale-[1.03]">
               <span className="absolute right-4 top-4 rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-white">
-                Populaire
+                {t.popular}
               </span>
               <p className="text-xs font-bold uppercase tracking-widest text-accent">Pro ⭐</p>
               <div className="mt-4">
@@ -472,51 +639,51 @@ export default function LandingPage({
                   <>
                     <span className="font-display text-4xl font-extrabold">15,99 €</span>
                     <span className="ml-2 text-sm text-ink-faint line-through">19,99 €</span>
-                    <p className="mt-1 text-xs text-ink-faint">Facturé 191,88 €/an</p>
+                    <p className="mt-1 text-xs text-ink-faint">{t.billedYear("191,88 €")}</p>
                   </>
                 ) : (
                   <>
                     <span className="font-display text-4xl font-extrabold">19,99 €</span>
-                    <p className="mt-1 text-xs text-ink-faint">par mois</p>
+                    <p className="mt-1 text-xs text-ink-faint">{t.perMonth}</p>
                   </>
                 )}
               </div>
               <ul className="mt-6 flex-1 space-y-2.5 text-sm">
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>25 vidéos / mois</span>
+                  <span>{t.videosMonth(25)}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Durée max : 8 secondes</span>
+                  <span>{t.maxDuration(8)}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Tout ce qui est dans Free</span>
+                  <span>{t.allFree}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Planification automatique (3 schedules)</span>
+                  <span>{t.proSchedule}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Profil créatif IA (mémoire)</span>
+                  <span>{t.proProfile}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Support email</span>
+                  <span>{t.emailSupport}</span>
                 </li>
               </ul>
               {isSignedIn && userPlan === "pro" ? (
-                <button disabled className={DISABLED_BTN}>Forfait actuel</button>
+                <button disabled className={DISABLED_BTN}>{t.currentPlan}</button>
               ) : isSignedIn && userPlan === "business" ? (
-                <button disabled className={DISABLED_BTN}>Forfait inférieur</button>
+                <button disabled className={DISABLED_BTN}>{t.lowerPlan}</button>
               ) : (
                 <button
                   onClick={() => goCheckout(`/checkout?plan=pro&billing=${billingAnnual ? "annual" : "monthly"}`)}
                   className="btn-glow mt-8 w-full rounded-xl bg-accent py-3 text-sm font-bold text-white transition-all hover:scale-[1.02] hover:opacity-90"
                 >
-                  Choisir Pro
+                  {t.choosePro}
                 </button>
               )}
             </div>
@@ -529,56 +696,56 @@ export default function LandingPage({
                   <>
                     <span className="font-display text-4xl font-extrabold">39,99 €</span>
                     <span className="ml-2 text-sm text-ink-faint line-through">49,99 €</span>
-                    <p className="mt-1 text-xs text-ink-faint">Facturé 479,88 €/an</p>
+                    <p className="mt-1 text-xs text-ink-faint">{t.billedYear("479,88 €")}</p>
                   </>
                 ) : (
                   <>
                     <span className="font-display text-4xl font-extrabold">49,99 €</span>
-                    <p className="mt-1 text-xs text-ink-faint">par mois</p>
+                    <p className="mt-1 text-xs text-ink-faint">{t.perMonth}</p>
                   </>
                 )}
               </div>
               <ul className="mt-6 flex-1 space-y-2.5 text-sm">
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>80 vidéos / mois</span>
+                  <span>{t.videosMonth(80)}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Durée max : 8 secondes</span>
+                  <span>{t.maxDuration(8)}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Tout ce qui est dans Pro</span>
+                  <span>{t.allPro}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Planification illimitée</span>
+                  <span>{t.unlimitedSchedule}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Multi-comptes TikTok (jusqu&apos;à 3)</span>
+                  <span>{t.multiAccounts}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="font-bold text-brand-teal">✓</span>
-                  <span>Support prioritaire</span>
+                  <span>{t.prioritySupport}</span>
                 </li>
               </ul>
               {isSignedIn && userPlan === "business" ? (
-                <button disabled className={DISABLED_BTN}>Forfait actuel</button>
+                <button disabled className={DISABLED_BTN}>{t.currentPlan}</button>
               ) : isSignedIn && userPlan === "pro" ? (
                 <button
                   onClick={() => goCheckout(`/checkout?plan=business&billing=${billingAnnual ? "annual" : "monthly"}`)}
                   className="mt-8 w-full rounded-xl border border-white/20 py-3 text-sm font-semibold text-white transition-all hover:bg-white/5"
                 >
-                  Passer à Business
+                  {t.upgradeBusiness}
                 </button>
               ) : (
                 <button
                   onClick={() => goCheckout(`/checkout?plan=business&billing=${billingAnnual ? "annual" : "monthly"}`)}
                   className="mt-8 w-full rounded-xl border border-white/20 py-3 text-sm font-semibold text-white transition-all hover:bg-white/5"
                 >
-                  Choisir Business
+                  {t.chooseBusiness}
                 </button>
               )}
             </div>
@@ -587,49 +754,49 @@ export default function LandingPage({
           {/* Packs divider */}
           <div className="my-14 flex items-center gap-4">
             <div className="h-px flex-1 bg-white/10" />
-            <p className="text-sm text-ink-faint">Ou achète des vidéos à l&apos;unité</p>
+            <p className="text-sm text-ink-faint">{t.packsDivider}</p>
             <div className="h-px flex-1 bg-white/10" />
           </div>
 
           {/* Packs */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="card-glow rounded-2xl bg-white/[0.03] p-5 text-center">
-              <p className="font-bold text-ink-primary">5 vidéos</p>
+              <p className="font-bold text-ink-primary">{t.nVideos(5)}</p>
               <p className="mt-2 font-display text-3xl font-extrabold">4,99 €</p>
-              <p className="mt-1 text-xs text-ink-faint">1,00 € / vidéo</p>
+              <p className="mt-1 text-xs text-ink-faint">{t.perVideo("1,00 €")}</p>
               <button
                 onClick={() => goCheckout("/checkout?pack=5")}
                 className="mt-4 w-full rounded-xl border border-white/20 py-2.5 text-sm font-semibold text-white transition-all hover:bg-white/5"
               >
-                Acheter
+                {t.buy}
               </button>
             </div>
             <div className="card-glow relative rounded-2xl bg-white/[0.03] p-5 text-center">
               <span className="absolute right-3 top-3 rounded-full bg-brand-teal/20 px-2 py-0.5 text-xs font-bold text-brand-teal">
-                Le + populaire
+                {t.mostPopular}
               </span>
-              <p className="font-bold text-ink-primary">15 vidéos</p>
+              <p className="font-bold text-ink-primary">{t.nVideos(15)}</p>
               <p className="mt-2 font-display text-3xl font-extrabold">12,99 €</p>
-              <p className="mt-1 text-xs text-ink-faint">0,87 € / vidéo</p>
+              <p className="mt-1 text-xs text-ink-faint">{t.perVideo("0,87 €")}</p>
               <button
                 onClick={() => goCheckout("/checkout?pack=15")}
                 className="mt-4 w-full rounded-xl border border-white/20 py-2.5 text-sm font-semibold text-white transition-all hover:bg-white/5"
               >
-                Acheter
+                {t.buy}
               </button>
             </div>
             <div className="card-glow relative rounded-2xl bg-white/[0.03] p-5 text-center">
               <span className="absolute right-3 top-3 rounded-full bg-brand-teal/20 px-2 py-0.5 text-xs font-bold text-brand-teal">
-                Meilleur prix
+                {t.bestPrice}
               </span>
-              <p className="font-bold text-ink-primary">50 vidéos</p>
+              <p className="font-bold text-ink-primary">{t.nVideos(50)}</p>
               <p className="mt-2 font-display text-3xl font-extrabold">34,99 €</p>
-              <p className="mt-1 text-xs text-ink-faint">0,70 € / vidéo</p>
+              <p className="mt-1 text-xs text-ink-faint">{t.perVideo("0,70 €")}</p>
               <button
                 onClick={() => goCheckout("/checkout?pack=50")}
                 className="mt-4 w-full rounded-xl border border-white/20 py-2.5 text-sm font-semibold text-white transition-all hover:bg-white/5"
               >
-                Acheter
+                {t.buy}
               </button>
             </div>
           </div>
@@ -642,16 +809,16 @@ export default function LandingPage({
           <div className="mx-auto max-w-2xl">
             <div className="card-glow rounded-2xl bg-surface p-10 text-center">
               <h2 className="font-display text-2xl font-bold md:text-3xl">
-                Prêt à automatiser ton TikTok ?
+                {t.finalTitle}
               </h2>
               <p className="mt-3 text-ink-muted">
-                Rejoins des créateurs qui postent sans effort, chaque jour.
+                {t.finalSub}
               </p>
               <Link
                 href="/sign-up"
                 className="btn-glow mt-6 inline-block rounded-xl bg-accent px-8 py-4 font-bold text-white transition-opacity hover:opacity-90"
               >
-                Créer ma première vidéo
+                {t.finalCta}
               </Link>
             </div>
           </div>
@@ -663,10 +830,10 @@ export default function LandingPage({
         <p>MetaTik © 2026</p>
         <div className="mt-2 flex justify-center gap-4">
           <Link href="/terms" className="transition-colors hover:text-ink-primary">
-            Terms
+            {t.terms}
           </Link>
           <Link href="/privacy" className="transition-colors hover:text-ink-primary">
-            Privacy
+            {t.privacy}
           </Link>
         </div>
       </footer>

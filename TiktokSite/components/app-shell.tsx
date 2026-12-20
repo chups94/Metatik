@@ -4,6 +4,7 @@ import { UserButton } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import PublicHeader from "./public-header";
 import Sidebar from "./sidebar";
+import LanguageSwitcher from "./language-switcher";
 
 function PlanBadge() {
   const [badge, setBadge] = useState<string | null>(null);
@@ -97,6 +98,7 @@ export default function AppShell({
       />
       <div className="relative z-10 ml-60 min-h-screen flex-1">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-end border-b border-[#1e1e1e] bg-[#0a0a0a]/80 px-6 backdrop-blur-sm">
+          <LanguageSwitcher className="mr-3" />
           <PlanBadge />
           <UserButton />
         </header>
