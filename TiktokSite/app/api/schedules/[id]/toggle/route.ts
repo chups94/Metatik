@@ -3,8 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { calculateInitialNextRunAt } from "@/lib/schedule-utils";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 export async function POST(
   _request: NextRequest,
@@ -18,14 +16,14 @@ export async function POST(
   const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
   if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
 
-  const schedule = await db.schedule.findUnique({ where: { id } });
+  const schedule = await prisma.schedule.findUnique({ where: { id } });
   if (!schedule || schedule.userId !== user.id) {
     return NextResponse.json({ error: "Schedule not found." }, { status: 404 });
   }
 
   const newActive = !schedule.active;
 
-  const updated = await db.schedule.update({
+  const updated = await prisma.schedule.update({
     where: { id },
     data: {
       active: newActive,

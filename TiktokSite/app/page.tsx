@@ -1,6 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
-import { ensureUserWithZernioProfile } from "@/lib/onboarding";
+import { ensureUser } from "@/lib/onboarding";
 import { currentUser } from "@clerk/nextjs/server";
 import LandingPage from "../components/landing-page";
 
@@ -19,7 +19,7 @@ export default async function Page({
     const email = clerkUser?.primaryEmailAddress?.emailAddress;
 
     if (email) {
-      await ensureUserWithZernioProfile({ clerkUserId: userId, email });
+      await ensureUser({ clerkUserId: userId, email });
     }
 
     const user = await prisma.user.findUnique({

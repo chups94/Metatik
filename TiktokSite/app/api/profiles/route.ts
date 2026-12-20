@@ -3,8 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PLAN_LIMITS, PlanType } from "@/lib/plans";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 export async function GET() {
   const { userId } = await auth();
@@ -13,7 +11,7 @@ export async function GET() {
   const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
   if (!user) return NextResponse.json({ profiles: [] });
 
-  const profiles = await db.creativeProfile.findMany({
+  const profiles = await prisma.creativeProfile.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "asc" },
     select: {
@@ -38,8 +36,8 @@ export async function POST(request: NextRequest) {
   const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
   if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
 
-  const sub = await db.subscription.findUnique({ where: { userId: user.id } });
-  const plan = (sub?.plan in PLAN_LIMITS ? sub.plan : "free") as PlanType;
+  const sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
+  const plan = (sub && sub.plan in PLAN_LIMITS ? sub.plan : "free") as PlanType;
   const limits = PLAN_LIMITS[plan];
 
   if (!limits.creativeProfile) {
@@ -49,7 +47,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const count = await db.creativeProfile.count({ where: { userId: user.id } });
+  const count = await prisma.creativeProfile.count({ where: { userId: user.id } });
   if (count >= limits.maxProfiles) {
     return NextResponse.json(
       { error: `Limite de ${limits.maxProfiles} profils atteinte.`, code: "LIMIT_REACHED" },
@@ -73,7 +71,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Avatar trop lourd (max 700KB)." }, { status: 400 });
   }
 
-  const profile = await db.creativeProfile.create({
+  const profile = await prisma.creativeProfile.create({
     data: { userId: user.id, name, description, avatarUrl, style, tone, language },
   });
 

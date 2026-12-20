@@ -2,8 +2,6 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 export async function GET() {
   const { userId } = await auth();
@@ -16,7 +14,7 @@ export async function GET() {
 
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-  const subscription = await db.subscription.findUnique({ where: { userId: user.id } });
+  const subscription = await prisma.subscription.findUnique({ where: { userId: user.id } });
   const clerkUser = await currentUser();
 
   return NextResponse.json({

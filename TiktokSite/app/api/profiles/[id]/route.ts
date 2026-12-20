@@ -2,13 +2,11 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 async function getOwnedProfile(id: string, clerkUserId: string) {
   const user = await prisma.user.findUnique({ where: { clerkUserId } });
   if (!user) return null;
-  const profile = await db.creativeProfile.findUnique({ where: { id } });
+  const profile = await prisma.creativeProfile.findUnique({ where: { id } });
   if (!profile || profile.userId !== user.id) return null;
   return profile;
 }
@@ -49,7 +47,7 @@ export async function PUT(
     return NextResponse.json({ error: "Avatar trop lourd (max 700KB)." }, { status: 400 });
   }
 
-  const updated = await db.creativeProfile.update({
+  const updated = await prisma.creativeProfile.update({
     where: { id },
     data: {
       ...(name !== undefined ? { name: String(name).trim().slice(0, 50) || "Mon profil" } : {}),
@@ -75,7 +73,7 @@ export async function DELETE(
   const profile = await getOwnedProfile(id, userId);
   if (!profile) return NextResponse.json({ error: "Profile not found." }, { status: 404 });
 
-  await db.creativeProfile.delete({ where: { id } });
+  await prisma.creativeProfile.delete({ where: { id } });
 
   return NextResponse.json({ success: true });
 }

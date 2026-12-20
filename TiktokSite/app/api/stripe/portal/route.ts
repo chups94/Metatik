@@ -5,8 +5,6 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 export async function POST() {
   const { userId } = await auth();
@@ -15,7 +13,7 @@ export async function POST() {
   const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
   if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
 
-  const sub = await db.subscription.findUnique({ where: { userId: user.id } });
+  const sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
   if (!sub?.stripeCustomerId) {
     return NextResponse.json({ error: "Aucun abonnement Stripe trouvé." }, { status: 400 });
   }

@@ -4,8 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { STRIPE_PRICES } from "@/lib/stripe-prices";
 import CheckoutForm from "./checkout-form";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 type SearchParams = {
   plan?: string;
@@ -58,7 +56,7 @@ export default async function CheckoutPage({
   const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
   if (!user) redirect("/");
 
-  const sub = await db.subscription.findUnique({ where: { userId: user.id } });
+  const sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
 
   // If already has active sub and trying to buy a plan
   let alreadySubscribed = false;

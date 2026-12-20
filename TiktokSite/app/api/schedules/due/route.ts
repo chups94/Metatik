@@ -4,8 +4,6 @@ import { getValidAccessToken } from "@/lib/tiktok";
 import { calculateNextRunAt } from "@/lib/schedule-utils";
 import { PLAN_LIMITS, PlanType, nextMonthStart } from "@/lib/plans";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get("authorization");
@@ -16,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   const now = new Date();
 
-  const dueSchedules = await db.schedule.findMany({
+  const dueSchedules = await prisma.schedule.findMany({
     where: { active: true, nextRunAt: { lte: now } },
     include: {
       user: {
@@ -39,7 +37,7 @@ export async function GET(request: NextRequest) {
     const user = schedule.user;
 
     if (!user.tiktokAccount) {
-      await db.schedule.update({
+      await prisma.schedule.update({
         where: { id: schedule.id },
         data: { nextRunAt: calculateNextRunAt(schedule.frequency, schedule.time, schedule.timezone, now) },
       });
@@ -48,10 +46,10 @@ export async function GET(request: NextRequest) {
     }
 
     // ── Quota check via subscription ─────────────────────────
-    let sub = await db.subscription.findUnique({ where: { userId: user.id } });
+    let sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
 
     if (!sub) {
-      sub = await db.subscription.create({
+      sub = await prisma.subscription.create({
         data: {
           userId: user.id,
           plan: "free",
@@ -63,7 +61,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (now >= new Date(sub.quotaResetAt)) {
-      sub = await db.subscription.update({
+      sub = await prisma.subscription.update({
         where: { id: sub.id },
         data: { videosUsedThisMonth: 0, quotaResetAt: nextMonthStart() },
       });
@@ -74,7 +72,7 @@ export async function GET(request: NextRequest) {
     const available = limits.videosPerMonth - sub.videosUsedThisMonth + sub.bonusVideos;
 
     if (available <= 0) {
-      await db.schedule.update({
+      await prisma.schedule.update({
         where: { id: schedule.id },
         data: { nextRunAt: calculateNextRunAt(schedule.frequency, schedule.time, schedule.timezone, now) },
       });
@@ -112,9 +110,9 @@ export async function GET(request: NextRequest) {
 
     // Increment quota
     if (sub.videosUsedThisMonth < limits.videosPerMonth) {
-      await db.subscription.update({ where: { id: sub.id }, data: { videosUsedThisMonth: { increment: 1 } } });
+      await prisma.subscription.update({ where: { id: sub.id }, data: { videosUsedThisMonth: { increment: 1 } } });
     } else {
-      await db.subscription.update({ where: { id: sub.id }, data: { bonusVideos: { decrement: 1 } } });
+      await prisma.subscription.update({ where: { id: sub.id }, data: { bonusVideos: { decrement: 1 } } });
     }
 
     const callbackUrl = `${appUrl}/api/videos/${video.id}/callback`;
@@ -158,7 +156,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    await db.schedule.update({
+    await prisma.schedule.update({
       where: { id: schedule.id },
       data: {
         lastRunAt: now,

@@ -3,13 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { calculateInitialNextRunAt, VALID_FREQUENCIES } from "@/lib/schedule-utils";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 async function getOwnedSchedule(id: string, clerkUserId: string) {
   const user = await prisma.user.findUnique({ where: { clerkUserId } });
   if (!user) return null;
-  const schedule = await db.schedule.findUnique({ where: { id } });
+  const schedule = await prisma.schedule.findUnique({ where: { id } });
   if (!schedule || schedule.userId !== user.id) return null;
   return schedule;
 }
@@ -56,13 +54,13 @@ export async function PUT(
     } else {
       const user2 = await prisma.user.findUnique({ where: { clerkUserId: userId } });
       if (user2) {
-        const cp = await db.creativeProfile.findUnique({ where: { id: creativeProfileId } });
+        const cp = await prisma.creativeProfile.findUnique({ where: { id: creativeProfileId } });
         resolvedProfileId = (cp && cp.userId === user2.id) ? creativeProfileId : null;
       }
     }
   }
 
-  const updated = await db.schedule.update({
+  const updated = await prisma.schedule.update({
     where: { id },
     data: {
       ...(prompt !== undefined ? { prompt: String(prompt).trim() } : {}),
@@ -96,7 +94,7 @@ export async function DELETE(
   const schedule = await getOwnedSchedule(id, userId);
   if (!schedule) return NextResponse.json({ error: "Schedule not found." }, { status: 404 });
 
-  await db.schedule.delete({ where: { id } });
+  await prisma.schedule.delete({ where: { id } });
 
   return NextResponse.json({ success: true });
 }

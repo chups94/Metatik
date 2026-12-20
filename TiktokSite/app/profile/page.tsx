@@ -1,11 +1,9 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { ensureUserWithZernioProfile } from "@/lib/onboarding";
+import { ensureUser } from "@/lib/onboarding";
 import ProfilesManager from "./profiles-manager";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = prisma as any;
 
 export default async function ProfilePage() {
   const { userId } = await auth();
@@ -13,30 +11,27 @@ export default async function ProfilePage() {
 
   const clerkUser = await currentUser();
   const email = clerkUser?.primaryEmailAddress?.emailAddress;
-  if (email) await ensureUserWithZernioProfile({ clerkUserId: userId, email });
+  if (email) await ensureUser({ clerkUserId: userId, email });
 
   const user = await prisma.user.findUnique({ where: { clerkUserId: userId } });
   if (!user) redirect("/");
 
-  const sub = await db.subscription.findUnique({ where: { userId: user.id } });
+  const sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
   if (!sub || sub.plan === "free") redirect("/dashboard/settings?upgrade=true");
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const rawProfiles = await db.creativeProfile.findMany({
+  const profiles = await prisma.creativeProfile.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      avatarUrl: true,
+      style: true,
+      tone: true,
+      language: true,
+    },
   });
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const profiles = rawProfiles.map((p: any) => ({
-    id: p.id as string,
-    name: p.name as string,
-    description: p.description as string,
-    avatarUrl: p.avatarUrl as string | null,
-    style: p.style as string | null,
-    tone: p.tone as string | null,
-    language: p.language as string,
-  }));
 
   return (
     <main className="min-h-screen bg-base px-8 pb-16 pt-8">
